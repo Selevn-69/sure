@@ -1,0 +1,33 @@
+---
+en:
+  zakat:
+    settings:
+      edit:
+        title: "Zakat settings"
+        madhhab: "Madhhab"
+        madhhab_prompt: "Choose a madhhab"
+        nisab_metal: "Nisab based on"
+        nisab_metal_default: "Default for your madhhab"
+        nisab_metal_hint: "The default is silver for Hanafi and gold for the others."
+        zakat_date: "Zakat date"
+        calendar: "Zakat year"
+        gold_price: "Gold price per gram (%{currency})"
+        silver_price: "Silver price per gram (%{currency})"
+        price_hint: "Enter the price of pure metal on your zakat date."
+        save: "Save"
+      update:
+        success: "Zakat settings saved"
+    classifications:
+      edit:
+        title: "Zakat category"
+        category: "Category"
+        category_prompt: "Choose a category"
+        grams: "Weight in grams (gold and silver only)"
+        purity: "Purity (gold and silver only)"
+        purity_hint: "Karat, such as 21, or fineness, such as 925. Leave weight and purity empty to use the account's balance."
+        save: "Save"
+        remove: "Remove category"
+      update:
+        success: "Zakat category saved"
+      destroy:
+        success: "Zakat category removed"

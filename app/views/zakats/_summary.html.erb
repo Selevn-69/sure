@@ -1,0 +1,40 @@
+<%# locals: (calculator:) %>
+
+<% hawl = calculator.hawl %>
+<section class="grid grid-cols-1 @3xl:grid-cols-3 gap-3">
+  <%= render DS::Card.new do %>
+    <p class="text-sm text-secondary"><%= t(".due") %></p>
+    <p class="text-3xl font-medium text-primary tabular-nums mt-2 privacy-sensitive"><%= format_money(calculator.zakat) %></p>
+    <p class="text-xs text-secondary mt-1"><%= t(".due_on", date: l(calculator.zakat_date, format: :long)) %></p>
+    <p class="text-xs text-secondary mt-1">
+      <% if calculator.total < calculator.nisab %>
+        <%= t(".below_nisab") %>
+      <% elsif !hawl.complete? %>
+        <%= t(".hawl_incomplete") %>
+      <% end %>
+    </p>
+  <% end %>
+
+  <%= render DS::Card.new do %>
+    <p class="text-sm text-secondary"><%= t(".nisab") %></p>
+    <p class="text-3xl font-medium text-primary tabular-nums mt-2"><%= format_money(calculator.nisab) %></p>
+    <p class="text-xs text-secondary mt-1">
+      <%= t(".nisab_basis",
+            grams: Zakat::Calculator::NISAB_GRAMS.fetch(calculator.nisab_metal),
+            metal: t("zakat.metals.#{calculator.nisab_metal}").downcase) %>
+      <%= render "price", price: calculator.nisab_price, currency: calculator.currency %>
+    </p>
+    <p class="text-xs text-secondary mt-1">
+      <%= t(".your_wealth") %> <span class="privacy-sensitive"><%= format_money(calculator.total) %></span>
+    </p>
+  <% end %>
+
+  <%= render DS::Card.new do %>
+    <p class="text-sm text-secondary"><%= t(".hawl") %></p>
+    <p class="text-3xl font-medium text-primary mt-2">
+      <%= hawl.starts_on ? l(hawl.starts_on, format: :long) : t(".hawl_not_started") %>
+    </p>
+    <p class="text-xs text-secondary mt-1"><%= hawl.description %></p>
+    <p class="text-xs text-secondary mt-1"><%= hawl.source %></p>
+  <% end %>
+</section>

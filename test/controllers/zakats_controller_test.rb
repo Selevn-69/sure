@@ -1,0 +1,81 @@
+require "test_helper"
+
+class ZakatsControllerTest < ActionDispatch::IntegrationTest
+  include BalanceTestHelper
+
+  setup do
+    ensure_tailwind_build
+    travel_to Time.zone.local(2026, 12, 5, 12)
+    @user = users(:family_admin)
+    @account = accounts(:depository)
+    sign_in @user
+  end
+
+  test "requires signing in" do
+    reset!
+    get zakat_url
+    assert_redirected_to new_session_url
+  end
+
+  test "asks for settings first" do
+    get zakat_url
+
+    assert_response :success
+    assert_select "a[href=?]", edit_zakat_settings_path
+    assert_select "table", false
+  end
+
+  test "shows what is due and one line per account" do
+    save_settings(@user)
+    create_balance(account: @account, date: Date.new(2025, 1, 1), balance: 10_000)
+    @account.create_zakat_classification!(category: "cash", classified_by: @user)
+
+    get zakat_url
+
+    assert_response :success
+    assert_select "section", text: /\$250\.00/
+    assert_select "section", text: /\$8,500\.00/
+    assert_select "section", text: /every day of the year/
+    assert_select "section", text: /December 12, 2025/
+    assert_select "tr", text: /Checking Account.*\$10,000\.00.*Counted.*Shafi'i.*al-Nawawi/m
+    assert_select "tr", text: /Credit Card.*Not calculated/m
+  end
+
+  test "warns about old prices and short history" do
+    travel_to(Time.zone.local(2026, 11, 1, 12)) { save_settings(@user) }
+    create_balance(account: @account, date: Date.new(2026, 10, 1), balance: 10_000)
+    @account.create_zakat_classification!(category: "cash", classified_by: @user)
+
+    get zakat_url
+
+    assert_match "The gold price was entered on November 01, 2026", response.body
+    assert_match "history for Checking Account starts during this zakat year", response.body
+  end
+
+  test "shows the price and its date next to weighed gold" do
+    save_settings(@user)
+    accounts(:other_asset).create_zakat_classification!(category: "gold_stored", grams: 10, karat: 21, classified_by: @user)
+
+    get zakat_url
+
+    assert_select "tr", text: /Collectable Account.*\$875\.00.*\$100\.00 per gram, entered December 05, 2026/m
+  end
+
+  test "doesn't show accounts shared by someone else" do
+    member = users(:family_member)
+    save_settings(member)
+    sign_in member
+
+    get zakat_url
+
+    assert_response :success
+    assert_no_match @account.name, css_select("main table, table").text
+  end
+
+  private
+    def save_settings(user)
+      settings = Zakat::Settings.new(user)
+      settings.assign_attributes(madhhab: "shafii", zakat_date: "2026-12-01", gold_price: "100")
+      assert settings.save
+    end
+end

@@ -506,6 +506,13 @@ Rails.application.routes.draw do
     patch :update_preferences
   end
 
+  resource :zakat, only: :show do
+    resource :settings, only: %i[edit update], controller: "zakat/settings"
+    resources :accounts, only: [] do
+      resource :classification, only: %i[edit update destroy], controller: "zakat/classifications"
+    end
+  end
+
   resources :budgets, only: %i[index show edit update], param: :month_year do
     post :copy_previous, on: :member
     get :picker, on: :collection

@@ -1,0 +1,25 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title")) %>
+
+  <% dialog.with_body do %>
+    <%= styled_form_with model: @settings, url: zakat_settings_path, method: :patch, data: { turbo_frame: "_top" }, class: "space-y-4" do |form| %>
+      <%= render "shared/form_errors", model: @settings if @settings.errors.any? %>
+
+      <%= form.select :madhhab,
+                      Zakat::Rulings::MADHHABS.map { |madhhab| [t("zakat.madhhabs.#{madhhab}"), madhhab] },
+                      { label: t(".madhhab"), prompt: t(".madhhab_prompt") },
+                      { required: true } %>
+      <%= form.select :nisab_metal,
+                      Zakat::Settings::METALS.map { |metal| [t("zakat.metals.#{metal}"), metal] },
+                      { label: t(".nisab_metal"), include_blank: t(".nisab_metal_default"), selected: @settings.attributes["nisab_metal"], help_text: t(".nisab_metal_hint") } %>
+      <%= form.date_field :zakat_date, label: t(".zakat_date"), required: true %>
+      <%= form.select :calendar,
+                      Zakat::Settings::YEARS.keys.map { |calendar| [t("zakat.calendars.#{calendar}"), calendar] },
+                      { label: t(".calendar") } %>
+      <%= form.number_field :gold_price, label: t(".gold_price", currency: @settings.currency), min: 0, step: :any %>
+      <%= form.number_field :silver_price, label: t(".silver_price", currency: @settings.currency), min: 0, step: :any, help_text: t(".price_hint") %>
+
+      <%= form.submit t(".save") %>
+    <% end %>
+  <% end %>
+<% end %>

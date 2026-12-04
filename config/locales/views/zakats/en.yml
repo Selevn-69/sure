@@ -1,0 +1,37 @@
+---
+en:
+  zakats:
+    show:
+      title: "Zakat"
+      subtitle: "What you owe on the accounts you own."
+      settings: "Settings"
+      empty_title: "Set up your zakat"
+      empty_description: "Choose your madhhab and zakat date, and enter a gold or silver price."
+      set_up: "Set up"
+      disclaimer: "This is an estimate, not a fatwa. Check with a qualified scholar."
+    warnings:
+      outdated_price: "The %{metal} price was entered on %{entered_on}, which is old for your zakat date of %{zakat_date}. Update it in Settings."
+      short_history: "Sure's history for %{accounts} starts during this zakat year, and earlier days count as zero. If you already held this money, your result may be too low."
+      estimate: "Your zakat date, %{zakat_date}, is still to come. This is an estimate from today's balances."
+    summary:
+      due: "Zakat due"
+      due_on: "On %{date}"
+      below_nisab: "Your wealth is below the nisab."
+      hawl_incomplete: "Your wealth hasn't met the one-year rule yet."
+      nisab: "Nisab"
+      nisab_basis: "%{grams} g of %{metal}."
+      your_wealth: "Your wealth after debts:"
+      hawl: "Hawl started"
+      hawl_not_started: "Not started"
+    price:
+      per_gram: "%{price} per gram, entered %{date}"
+    lines:
+      label: "Zakat by account"
+      account: "Account"
+      amount: "Amount"
+      rule: "Rule"
+      madhhab: "Madhhab"
+      source: "Source"
+      actions: "Category"
+      classify: "Choose"
+      edit: "Edit"

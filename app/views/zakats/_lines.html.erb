@@ -1,0 +1,30 @@
+<%# locals: (lines:) %>
+
+<%= render DS::Table.new(rows: lines, label: t(".label")) do |table| %>
+  <% table.with_column(t(".account"), row_header: true) do |line| %>
+    <p><%= line.account.name %></p>
+    <p class="text-xs text-secondary font-normal"><%= t("zakat.categories.#{line.category}") if line.category %></p>
+  <% end %>
+  <% table.with_column(t(".amount"), numeric: true) do |line| %>
+    <% if line.amount %>
+      <p class="privacy-sensitive <%= "text-secondary" unless line.treatment.in?(%w[count deduct]) %>">
+        <%= format_money(line.treatment == "deduct" ? -line.amount : line.amount) %>
+      </p>
+    <% end %>
+    <% if line.price %>
+      <p class="text-xs text-secondary"><%= render "price", price: line.price, currency: line.amount.currency %></p>
+    <% end %>
+  <% end %>
+  <% table.with_column(t(".rule")) { |line| line.rule } %>
+  <% table.with_column(t(".madhhab")) { |line| t("zakat.madhhabs.#{line.madhhab}") } %>
+  <% table.with_column(t(".source"), class: "text-xs text-secondary") { |line| line.source.to_s } %>
+  <% table.with_column(t(".actions"), align: :right) do |line| %>
+    <%= render DS::Link.new(
+          text: line.category ? t(".edit") : t(".classify"),
+          variant: "outline",
+          size: :sm,
+          href: edit_zakat_account_classification_path(line.account),
+          frame: :modal
+        ) %>
+  <% end %>
+<% end %>

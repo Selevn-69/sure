@@ -11,6 +11,8 @@ class Zakat::Calculator
     @settings = settings
   end
 
+  delegate :currency, :madhhab, :zakat_date, :nisab_metal, to: :settings
+
   # One per account, including those that don't count.
   def lines
     @lines ||= accounts.reject { |account| valuation.closed?(account, valued_on) }.map { |account| line_for(account) }
@@ -25,7 +27,12 @@ class Zakat::Calculator
   end
 
   def nisab_price
-    settings.price(settings.nisab_metal)
+    settings.price(nisab_metal)
+  end
+
+  # Prices this result relies on that were entered too long before the zakat date.
+  def outdated_prices
+    [ nisab_price, *lines.map(&:price) ].compact.uniq.select(&:outdated)
   end
 
   def zakat
@@ -56,7 +63,6 @@ class Zakat::Calculator
 
   private
     attr_reader :user, :settings
-    delegate :currency, :madhhab, to: :settings, private: true
 
     def year_start
       settings.zakat_date - settings.year.days

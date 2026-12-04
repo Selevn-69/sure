@@ -1,0 +1,33 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title"), subtitle: @account.name) %>
+
+  <% dialog.with_body do %>
+    <%= styled_form_with model: @classification, url: zakat_account_classification_path(@account), method: :patch, data: { turbo_frame: "_top" }, class: "space-y-4" do |form| %>
+      <%= render "shared/form_errors", model: @classification if @classification.errors.any? %>
+
+      <%= form.select :category,
+                      Zakat::Classification.categories_for(@account).map { |category| [t("zakat.categories.#{category}"), category] },
+                      { label: t(".category"), prompt: t(".category_prompt") },
+                      { required: true } %>
+      <% if @account.asset? %>
+        <%= form.number_field :grams, label: t(".grams"), min: 0, step: :any %>
+        <%= form.number_field :purity, label: t(".purity"), min: 1, max: 1000, step: :any, help_text: t(".purity_hint") %>
+      <% end %>
+
+      <%= form.submit t(".save") %>
+    <% end %>
+
+    <% if @classification.persisted? %>
+      <div class="mt-2">
+        <%= render DS::Button.new(
+              text: t(".remove"),
+              variant: "ghost",
+              full_width: true,
+              href: zakat_account_classification_path(@account),
+              method: :delete,
+              frame: "_top"
+            ) %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

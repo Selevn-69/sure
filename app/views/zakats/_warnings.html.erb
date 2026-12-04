@@ -1,0 +1,19 @@
+<%# locals: (calculator:) %>
+
+<% calculator.outdated_prices.each do |price| %>
+  <%= render DS::Alert.new(
+        variant: :warning,
+        message: t(".outdated_price",
+                   metal: t("zakat.metals.#{price.metal}").downcase,
+                   entered_on: l(price.entered_on, format: :long),
+                   zakat_date: l(calculator.zakat_date, format: :long))
+      ) %>
+<% end %>
+
+<% if (accounts = calculator.accounts_without_full_history).any? %>
+  <%= render DS::Alert.new(variant: :warning, message: t(".short_history", accounts: accounts.map(&:name).to_sentence)) %>
+<% end %>
+
+<% if calculator.valued_on < calculator.zakat_date %>
+  <%= render DS::Alert.new(message: t(".estimate", zakat_date: l(calculator.zakat_date, format: :long))) %>
+<% end %>

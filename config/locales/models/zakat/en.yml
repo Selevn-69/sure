@@ -1,6 +1,36 @@
 ---
 en:
   zakat:
+    madhhabs:
+      hanafi: "Hanafi"
+      maliki: "Maliki"
+      shafii: "Shafi'i"
+      hanbali: "Hanbali"
+    metals:
+      gold: "Gold"
+      silver: "Silver"
+    calendars:
+      lunar: "Lunar (354 days, 2.5%)"
+      solar: "Solar (365 days, 2.577%)"
+    categories:
+      cash: "Cash and bank balance"
+      gold_stored: "Gold: bars, coins or stored jewelry"
+      silver_stored: "Silver: bars, coins or stored jewelry"
+      gold_jewelry_worn: "Gold jewelry you wear"
+      silver_jewelry_worn: "Silver jewelry you wear"
+      personal_use: "Personal use: home, car, belongings"
+      rental_property: "Property you rent out"
+      business_assets: "Business equipment and premises"
+      trade_goods: "Bought to resell"
+      trade_goods_waiting: "Bought to resell, waiting for a better price"
+      receivable_good: "Owed to you, likely to be repaid"
+      receivable_doubtful: "Owed to you, unlikely to be repaid"
+      stocks_trading: "Shares and funds you trade"
+      stocks_long_term: "Shares and funds held long term"
+      crypto: "Crypto"
+      pension: "Pension or retirement fund you can't withdraw yet"
+      debt_short_term: "Short-term debt: credit card, personal debt"
+      debt_long_term: "Long-term loan: mortgage, car loan"
     hawl_rules:
       start_and_end: "Your wealth must reach the nisab at the start and end of the year, and never drop to zero."
       throughout: "Your wealth must stay at or above the nisab every day of the year."

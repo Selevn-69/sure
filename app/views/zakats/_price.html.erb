@@ -1,0 +1,2 @@
+<%# locals: (price:, currency:) %>
+<%= t(".per_gram", price: format_money(Money.new(price.per_gram, currency)), date: l(price.entered_on, format: :long)) %>

@@ -28,6 +28,23 @@ class Zakat::ClassificationTest < ActiveSupport::TestCase
     assert_equal "cash", classification.reload.category
   end
 
+  test "only the owner can remove a classification" do
+    build.save!
+    classification = Zakat::Classification.find_by!(account: @account)
+
+    assert_not classification.destroy
+    classification.classified_by = users(:family_member)
+    assert_not classification.destroy
+    classification.classified_by = @owner
+    assert classification.destroy
+  end
+
+  test "deleting an account removes its classification" do
+    build.save!
+
+    assert_difference("Zakat::Classification.count", -1) { @account.reload.destroy! }
+  end
+
   test "category must be in the rulings matrix" do
     assert_invalid :category, category: "nope"
     assert_invalid :category, category: nil

@@ -1,0 +1,26 @@
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <header class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+      <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+    </div>
+    <% if @calculator %>
+      <%= render DS::Link.new(text: t(".settings"), icon: "settings", variant: "outline", href: edit_zakat_settings_path, frame: :modal) %>
+    <% end %>
+  </header>
+
+  <% if @calculator %>
+    <%= render "warnings", calculator: @calculator %>
+    <%= render "summary", calculator: @calculator %>
+    <%= render "lines", lines: @calculator.lines %>
+    <p class="text-xs text-secondary"><%= t(".disclaimer") %></p>
+  <% else %>
+    <%= render DS::Card.new do %>
+      <%= render DS::EmptyState.new(icon: "hand-coins", title: t(".empty_title"), description: t(".empty_description")) do |empty_state| %>
+        <% empty_state.with_action do %>
+          <%= render DS::Link.new(text: t(".set_up"), variant: "primary", href: edit_zakat_settings_path, frame: :modal) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
