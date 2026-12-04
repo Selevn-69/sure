@@ -13,8 +13,8 @@ class Zakat::SettingsTest < ActiveSupport::TestCase
     settings = Zakat::Settings.new(User.find(@user.id))
     assert_equal "hanafi", settings.madhhab
     assert_equal Date.new(2026, 12, 1), settings.zakat_date
-    assert_equal BigDecimal("100.25"), settings.price_per_gram("gold")
-    assert_equal BigDecimal("1.5"), settings.price_per_gram("silver")
+    assert_equal BigDecimal("100.25"), settings.price("gold").per_gram
+    assert_equal BigDecimal("1.5"), settings.price("silver").per_gram
     assert @user.reload.show_balance_updates?
   end
 
@@ -70,15 +70,32 @@ class Zakat::SettingsTest < ActiveSupport::TestCase
     @user.family.update!(currency: "ILS")
 
     settings = reloaded
-    assert_nil settings.price_per_gram("gold")
-    assert_nil settings.price_per_gram("silver")
+    assert_nil settings.price("gold")
+    assert_nil settings.price("silver")
     assert_equal "hanafi", settings.madhhab
+  end
+
+  test "records when each price was entered, and only updates the one that changed" do
+    travel_to(Date.new(2026, 11, 1)) { build(gold_price: "100").save }
+    travel_to(Date.new(2026, 11, 30)) { reloaded(gold_price: "110", silver_price: "1").save }
+
+    assert_equal Date.new(2026, 11, 30), reloaded.price("gold").entered_on
+    assert_equal Date.new(2026, 11, 1), reloaded.price("silver").entered_on
+  end
+
+  test "a price entered more than 7 days before the zakat date is outdated" do
+    { Date.new(2026, 11, 23) => true, Date.new(2026, 11, 24) => false, Date.new(2026, 12, 5) => false }.each do |entered_on, outdated|
+      @user.update!(preferences: {})
+      travel_to(entered_on) { build(silver_price: "1").save }
+
+      assert_equal outdated, reloaded.price("silver").outdated, entered_on
+    end
   end
 
   private
     def build(**attributes)
       Zakat::Settings.new(@user).tap do |settings|
-        settings.assign_attributes(madhhab: "hanafi", zakat_date: "2026-12-01", silver_price: 1, **attributes)
+        settings.assign_attributes(madhhab: "hanafi", zakat_date: "2026-12-01", silver_price: "1", **attributes)
       end
     end
 

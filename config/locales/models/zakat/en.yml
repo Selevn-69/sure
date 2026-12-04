@@ -1,0 +1,33 @@
+---
+en:
+  zakat:
+    not_calculated:
+      unclassified: "Not calculated: choose a zakat category for this account."
+      missing_balance: "Not calculated: there is no balance on or before the zakat date."
+      missing_exchange_rate: "Not calculated: there is no exchange rate for the zakat date."
+      missing_metal_price: "Not calculated: enter a price per gram for this metal."
+      missing_loan_schedule: "Not calculated: add the loan's rate, term and start date to work out the next 12 months."
+    rules:
+      count: "Counted at its value on the zakat date."
+      exempt: "Exempt: not counted."
+      deduct: "Deducted from your zakatable wealth."
+      rental_property:
+        exempt: "The building is exempt. Rent you still have is counted in your bank balance."
+      trade_goods_waiting:
+        maliki: "Not calculated: one year's zakat is due when you sell."
+      receivable_good:
+        maliki: "Not calculated: one year's zakat is due when you are repaid."
+      receivable_doubtful:
+        hanafi: "Not calculated: no zakat is due for past years."
+        maliki: "Not calculated: one year's zakat is due if you are repaid."
+        shafii: "Not calculated: zakat for all past years is due if you are repaid. Ask a scholar."
+        hanbali: "Not calculated: scholars differ on whether past years are due if you are repaid. Ask a scholar."
+      stocks_long_term:
+        flag: "Not calculated: only your share of the company's zakatable assets counts. Ask a scholar."
+      pension:
+        flag: "Not calculated: scholars differ on retirement funds you can't withdraw yet. Ask a scholar."
+      debt_short_term:
+        shafii: "Debts aren't deducted in the Shafi'i school."
+      debt_long_term:
+        deduct: "Only the principal due in the 12 months after the zakat date is deducted."
+        shafii: "Debts aren't deducted in the Shafi'i school."

@@ -3,8 +3,14 @@
 class Zakat::Settings
   include ActiveModel::Model
   include ActiveModel::Attributes
+  include ActiveModel::Dirty
 
   METALS = %w[gold silver].freeze
+  # Metal prices move daily, so one entered earlier than this before the zakat
+  # date gets a warning.
+  PRICE_MAX_AGE = 7.days
+
+  Price = Data.define(:metal, :per_gram, :entered_on, :outdated)
 
   attribute :madhhab, :string
   attribute :nisab_metal, :string
@@ -13,6 +19,9 @@ class Zakat::Settings
   # a decimal attribute would read "1,000" as 1 before it could be rejected.
   attribute :gold_price
   attribute :silver_price
+  # Set on save, not by the user.
+  attribute :gold_price_date, :date
+  attribute :silver_price_date, :date
 
   validates :madhhab, inclusion: { in: Zakat::Rulings::MADHHABS }
   validates :nisab_metal, inclusion: { in: METALS }, allow_nil: true
@@ -25,9 +34,10 @@ class Zakat::Settings
     @user = user
     stored = user.preferences["zakat"] || {}
     # Prices entered in another currency would be wrong by the exchange rate.
-    stored = stored.except("gold_price", "silver_price") if stored["currency"] != currency
+    stored = stored.except(*METALS.flat_map { |metal| [ "#{metal}_price", "#{metal}_price_date" ] }) if stored["currency"] != currency
 
     super(stored.except("currency"))
+    changes_applied
   end
 
   # The user's choice, or their madhhab's default. Only the choice is stored, so
@@ -36,8 +46,14 @@ class Zakat::Settings
     super.presence || Zakat::Rulings.default_nisab_metal(madhhab)
   end
 
-  def price_per_gram(metal)
-    { "gold" => gold_price, "silver" => silver_price }.fetch(metal).presence&.to_d
+  # nil when the user has not entered a price for the metal.
+  def price(metal)
+    per_gram = attributes.fetch("#{metal}_price").presence&.to_d
+    return unless per_gram
+
+    entered_on = attributes["#{metal}_price_date"]
+    outdated = [ entered_on, zakat_date ].all? && entered_on < zakat_date - PRICE_MAX_AGE
+    Price.new(metal: metal, per_gram: per_gram, entered_on: entered_on, outdated: outdated)
   end
 
   def currency
@@ -47,7 +63,14 @@ class Zakat::Settings
   def save
     return false unless valid?
 
+    METALS.each do |metal|
+      next unless attribute_changed?("#{metal}_price")
+
+      assign_attributes("#{metal}_price_date" => (Date.current if price(metal)))
+    end
+
     @user.with_locked_preferences { |prefs| prefs["zakat"] = attributes.merge("currency" => currency) }
+    changes_applied
     true
   end
 end

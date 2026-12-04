@@ -52,6 +52,12 @@ class Zakat::ClassificationTest < ActiveSupport::TestCase
     assert_invalid :karat, category: "cash", karat: 24
   end
 
+  test "debt categories are only for debts" do
+    assert_invalid :category, category: "debt_short_term"
+    assert_invalid :category, account: accounts(:credit_card), category: "cash"
+    assert build(account: accounts(:credit_card), category: "debt_short_term").valid?
+  end
+
   test "an account has one classification" do
     build.save!
 
