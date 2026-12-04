@@ -15,4 +15,9 @@ module Zakat::Rulings
 
     Ruling.new(treatment: row.fetch("treatment"), source: CONFIG["sources"].fetch(row.fetch("source")))
   end
+
+  # nil until the user has picked a madhhab.
+  def self.default_nisab_metal(madhhab)
+    CONFIG["default_nisab_metals"].dig(madhhab, "metal")
+  end
 end

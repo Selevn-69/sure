@@ -15,10 +15,19 @@ sources:
   S3: "Shafi'i: al-Nawawi, al-Majmu' and Minhaj al-Talibin"
   S4: "Hanbali: Ibn Qudama, al-Mughni; al-Buhuti, Kashshaf al-Qina'; al-Mardawi, al-Insaf"
   S7: "National Zakat Foundation (UK) knowledge base"
+  AAOIFI 3/2/2: "AAOIFI Shari'ah Standard No. 35, section 3/2/2"
   AAOIFI 4/1: "AAOIFI Shari'ah Standard No. 35, section 4/1"
   AAOIFI 4/2/1: "AAOIFI Shari'ah Standard No. 35, section 4/2/1"
   AAOIFI 4/2/4: "AAOIFI Shari'ah Standard No. 35, section 4/2/4"
   AAOIFI 5/3/4/13: "AAOIFI Shari'ah Standard No. 35, section 5/3/4/13"
+
+# Which metal sets the nisab unless the user picks the other one.
+# Verify with a scholar: the madhhabs' texts predate paper money.
+default_nisab_metals:
+  hanafi:  { metal: silver, source: S1 }
+  maliki:  { metal: gold, source: AAOIFI 3/2/2 }
+  shafii:  { metal: gold, source: AAOIFI 3/2/2 }
+  hanbali: { metal: gold, source: AAOIFI 3/2/2 }
 
 rulings:
   cash:
