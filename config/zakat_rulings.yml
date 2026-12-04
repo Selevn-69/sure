@@ -1,0 +1,145 @@
+# Zakat rulings matrix: how each category is treated in each madhhab.
+# The reasoning behind every row is in docs/zakat/zakat-research.md.
+#
+# Treatments:
+#   count   add it to zakatable wealth
+#   exempt  leave it out (for a debt: do not deduct it)
+#   deduct  subtract it from zakatable wealth
+#   flag    leave it out of the total and explain why to the user
+#
+# Each source is a key from the list below.
+
+sources:
+  S1: "Hanafi: al-Kasani, Bada'i' al-Sana'i'; al-Marghinani, al-Hidaya; Ibn 'Abidin, Radd al-Muhtar"
+  S2: "Maliki: Khalil, al-Mukhtasar; al-Dardir, al-Sharh al-Kabir; Ibn Rushd, Bidayat al-Mujtahid"
+  S3: "Shafi'i: al-Nawawi, al-Majmu' and Minhaj al-Talibin"
+  S4: "Hanbali: Ibn Qudama, al-Mughni; al-Buhuti, Kashshaf al-Qina'; al-Mardawi, al-Insaf"
+  S7: "National Zakat Foundation (UK) knowledge base"
+  AAOIFI 4/1: "AAOIFI Shari'ah Standard No. 35, section 4/1"
+  AAOIFI 4/2/1: "AAOIFI Shari'ah Standard No. 35, section 4/2/1"
+  AAOIFI 4/2/4: "AAOIFI Shari'ah Standard No. 35, section 4/2/4"
+  AAOIFI 5/3/4/13: "AAOIFI Shari'ah Standard No. 35, section 5/3/4/13"
+
+rulings:
+  cash:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: count, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+
+  # Bars, coins, and jewelry kept as savings or for sale.
+  gold_stored:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: count, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+  silver_stored:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: count, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+
+  # Permissible jewelry worn within customary amounts.
+  gold_jewelry_worn:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: exempt, source: S2 }
+    shafii:  { treatment: exempt, source: S3 }
+    hanbali: { treatment: exempt, source: S4 }
+  silver_jewelry_worn:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: exempt, source: S2 }
+    shafii:  { treatment: exempt, source: S3 }
+    hanbali: { treatment: exempt, source: S4 }
+
+  # Home, car, gems, and land with no intent to resell when it was bought.
+  personal_use:
+    hanafi:  { treatment: exempt, source: S1 }
+    maliki:  { treatment: exempt, source: S2 }
+    shafii:  { treatment: exempt, source: S3 }
+    hanbali: { treatment: exempt, source: S4 }
+
+  # The building only. Rent is counted through the bank account it lands in.
+  rental_property:
+    hanafi:  { treatment: exempt, source: AAOIFI 4/2/1 }
+    maliki:  { treatment: exempt, source: AAOIFI 4/2/1 }
+    shafii:  { treatment: exempt, source: AAOIFI 4/2/1 }
+    hanbali: { treatment: exempt, source: AAOIFI 4/2/1 }
+
+  # Equipment, fittings and premises used to run a business.
+  business_assets:
+    hanafi:  { treatment: exempt, source: AAOIFI 4/1 }
+    maliki:  { treatment: exempt, source: AAOIFI 4/1 }
+    shafii:  { treatment: exempt, source: AAOIFI 4/1 }
+    hanbali: { treatment: exempt, source: AAOIFI 4/1 }
+
+  # Anything bought to resell, including property, land and vehicles.
+  trade_goods:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: count, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+
+  # Trade goods held while waiting for the price to rise (muhtakir).
+  # Maliki: one year's zakat is due when sold.
+  trade_goods_waiting:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: flag, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+
+  # Maliki: one year's zakat is due when the loan is repaid.
+  receivable_good:
+    hanafi:  { treatment: count, source: S1 }
+    maliki:  { treatment: flag, source: S2 }
+    shafii:  { treatment: count, source: S3 }
+    hanbali: { treatment: count, source: S4 }
+
+  # Verify with a scholar: the Shafi'i and Hanbali rules on collection.
+  receivable_doubtful:
+    hanafi:  { treatment: flag, source: S1 }
+    maliki:  { treatment: flag, source: S2 }
+    shafii:  { treatment: flag, source: S3 }
+    hanbali: { treatment: flag, source: S4 }
+
+  stocks_trading:
+    hanafi:  { treatment: count, source: AAOIFI 5/3/4/13 }
+    maliki:  { treatment: count, source: AAOIFI 5/3/4/13 }
+    shafii:  { treatment: count, source: AAOIFI 5/3/4/13 }
+    hanbali: { treatment: count, source: AAOIFI 5/3/4/13 }
+
+  # Only the company's zakatable assets count, and Sure does not know that share.
+  stocks_long_term:
+    hanafi:  { treatment: flag, source: AAOIFI 4/2/4 }
+    maliki:  { treatment: flag, source: AAOIFI 4/2/4 }
+    shafii:  { treatment: flag, source: AAOIFI 4/2/4 }
+    hanbali: { treatment: flag, source: AAOIFI 4/2/4 }
+
+  # Verify with a scholar: some contemporary fatwas do not treat crypto as wealth.
+  crypto:
+    hanafi:  { treatment: count, source: S7 }
+    maliki:  { treatment: count, source: S7 }
+    shafii:  { treatment: count, source: S7 }
+    hanbali: { treatment: count, source: S7 }
+
+  # Retirement funds that cannot be withdrawn yet. Verify with a scholar.
+  pension:
+    hanafi:  { treatment: flag, source: S7 }
+    maliki:  { treatment: flag, source: S7 }
+    shafii:  { treatment: flag, source: S7 }
+    hanbali: { treatment: flag, source: S7 }
+
+  # Credit cards and personal debts, deducted in full.
+  # Verify with a scholar: the Maliki condition of having no surplus property.
+  debt_short_term:
+    hanafi:  { treatment: deduct, source: S1 }
+    maliki:  { treatment: deduct, source: S2 }
+    shafii:  { treatment: exempt, source: S3 }
+    hanbali: { treatment: deduct, source: S4 }
+
+  # Mortgages and other loans: only the next 12 months of instalments are deducted.
+  # Verify with a scholar: this is a contemporary rule.
+  debt_long_term:
+    hanafi:  { treatment: deduct, source: S7 }
+    maliki:  { treatment: deduct, source: S7 }
+    shafii:  { treatment: exempt, source: S3 }
+    hanbali: { treatment: deduct, source: S7 }
