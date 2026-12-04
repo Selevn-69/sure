@@ -10,11 +10,19 @@ class Zakat::Settings
   # date gets a warning.
   PRICE_MAX_AGE = 7.days
 
+  # A solar year is longer, so its rate is higher (AAOIFI 35, section 3/2/4).
+  Year = Data.define(:days, :rate)
+  YEARS = {
+    "lunar" => Year.new(days: 354, rate: BigDecimal("0.025")),
+    "solar" => Year.new(days: 365, rate: BigDecimal("0.02577"))
+  }.freeze
+
   Price = Data.define(:metal, :per_gram, :entered_on, :outdated)
 
   attribute :madhhab, :string
   attribute :nisab_metal, :string
   attribute :zakat_date, :date
+  attribute :calendar, :string, default: "lunar"
   # Per gram of pure metal, in the family's main currency. Kept as typed, because
   # a decimal attribute would read "1,000" as 1 before it could be rejected.
   attribute :gold_price
@@ -26,6 +34,7 @@ class Zakat::Settings
   validates :madhhab, inclusion: { in: Zakat::Rulings::MADHHABS }
   validates :nisab_metal, inclusion: { in: METALS }, allow_nil: true
   validates :zakat_date, presence: true
+  validates :calendar, inclusion: { in: YEARS.keys }
   validates :gold_price, :silver_price, numericality: { greater_than: 0 }, allow_blank: true
   validates :gold_price, presence: true, if: -> { nisab_metal == "gold" }
   validates :silver_price, presence: true, if: -> { nisab_metal == "silver" }
@@ -44,6 +53,10 @@ class Zakat::Settings
   # the default follows a change of madhhab.
   def nisab_metal
     super.presence || Zakat::Rulings.default_nisab_metal(madhhab)
+  end
+
+  def year
+    YEARS.fetch(calendar)
   end
 
   # nil when the user has not entered a price for the metal.

@@ -3,10 +3,6 @@
 class Zakat::Calculator
   # Pure metal, AAOIFI Shari'ah Standard No. 35, section 3/2/2.
   NISAB_GRAMS = { "gold" => 85, "silver" => 595 }.freeze
-  RATE = BigDecimal("0.025")
-
-  # Raised with the reason an account has no value, a key in zakat.not_calculated.
-  class Unvalued < StandardError; end
 
   def initialize(user, settings: Zakat::Settings.new(user))
     raise ArgumentError, "zakat settings are incomplete" unless settings.valid?
@@ -17,7 +13,7 @@ class Zakat::Calculator
 
   # One per account, including those that don't count.
   def lines
-    @lines ||= accounts.map { |account| line_for(account) }
+    @lines ||= accounts.reject { |account| valuation.closed?(account, valued_on) }.map { |account| line_for(account) }
   end
 
   def total
@@ -33,7 +29,24 @@ class Zakat::Calculator
   end
 
   def zakat
-    total >= nisab ? total * RATE : Money.new(0, currency)
+    hawl.complete? && total >= nisab ? total * settings.year.rate : Money.new(0, currency)
+  end
+
+  # Debts are only deducted on the zakat date, so they play no part here.
+  def hawl
+    @hawl ||= Zakat::Hawl.new(
+      madhhab: madhhab,
+      nisab: nisab.amount,
+      totals: (year_start..settings.zakat_date).index_with do |day|
+        counted_accounts.sum { |account| valuation.amount(account, on: day) }
+      end
+    )
+  end
+
+  # Their wealth before Sure's first balance is unknown and taken as 0, which can
+  # make the hawl look shorter than it was.
+  def accounts_without_full_history
+    counted_accounts.reject { |account| valuation.full_history?(account) }
   end
 
   # A zakat date still to come is estimated from today's values.
@@ -45,69 +58,64 @@ class Zakat::Calculator
     attr_reader :user, :settings
     delegate :currency, :madhhab, to: :settings, private: true
 
-    # Includes accounts closed since, because they held wealth on the date.
+    def year_start
+      settings.zakat_date - settings.year.days
+    end
+
+    # Includes accounts closed during the year, because they held wealth until then.
     def accounts
-      owned = user.owned_accounts
-      owned.visible
-        .or(owned.where(status: "disabled", disabled_at: valued_on.end_of_day..))
-        .includes(:zakat_classification, :accountable)
-        .alphabetically
+      @accounts ||= begin
+        owned = user.owned_accounts
+        owned.visible
+          .or(owned.where(status: "disabled", disabled_at: [ year_start, valued_on ].min.beginning_of_day..))
+          .includes(:zakat_classification, :accountable)
+          .alphabetically
+          .to_a
+      end
+    end
+
+    def counted_accounts
+      @counted_accounts ||= accounts.select do |account|
+        category = account.zakat_classification&.category
+        category && ruling(category).treatment == "count" && valuation.problem(account).nil?
+      end
+    end
+
+    def valuation
+      @valuation ||= Zakat::Valuation.new(accounts, settings: settings, since: [ year_start, valued_on ].min, date: valued_on)
+    end
+
+    def ruling(category)
+      Zakat::Rulings.find(category:, madhhab:)
     end
 
     def line_for(account)
-      classification = account.zakat_classification
-      return Zakat::Line.new(account:, madhhab:, treatment: "not_calculated", reason: "unclassified") unless classification
+      category = account.zakat_classification&.category
+      return Zakat::Line.new(account:, madhhab:, treatment: "not_calculated", reason: "unclassified") unless category
 
-      category = classification.category
-      ruling = Zakat::Rulings.find(category:, madhhab:)
-      line = Zakat::Line.new(account:, madhhab:, category:, treatment: ruling.treatment, source: ruling.source)
+      treatment = ruling(category).treatment
+      line = Zakat::Line.new(account:, madhhab:, category:, treatment:, source: ruling(category).source)
+      long_term_debt = category == "debt_long_term"
+      reason = valuation.problem(account) || ("missing_loan_schedule" if long_term_debt && loan_schedule(account).nil?)
 
-      begin
-        line.with(amount: value(classification), price: metal_price(classification))
-      rescue Unvalued => error
-        # An account that doesn't count needs no value.
-        line.treatment.in?(%w[count deduct]) ? line.with(treatment: "not_calculated", reason: error.message) : line
-      end
+      # An account that doesn't count needs no value.
+      return treatment.in?(%w[count deduct]) ? line.with(treatment: "not_calculated", reason:) : line if reason
+
+      amount = valuation.amount(account)
+      amount = [ amount, principal_due_within_a_year(account) ].min if long_term_debt
+      line.with(amount: Money.new(amount, currency), price: valuation.metal_price(account))
     end
 
-    def value(classification)
-      if classification.grams
-        price = metal_price(classification) || raise(Unvalued, "missing_metal_price")
-        return Money.new(classification.grams * classification.karat / 24 * price.per_gram, currency)
-      end
-
-      account = classification.account
-      amount = balances[account.id]&.end_balance || raise(Unvalued, "missing_balance")
-      # An overdrawn account is not negative wealth, nor an overpaid card a negative debt.
-      amount = [ amount, 0 ].max
-      amount = [ amount, principal_due_within_a_year(account) ].min if classification.category == "debt_long_term"
-
-      Money.new(amount, account.currency).exchange_to(currency, date: valued_on)
-    rescue Money::ConversionError
-      raise Unvalued, "missing_exchange_rate"
-    end
-
-    def metal_price(classification)
-      settings.price(classification.metal) if classification.grams
+    def loan_schedule(account)
+      account.accountable.amortization_schedule if account.loan?
     end
 
     # Interest is not deducted, so only the principal in each instalment counts.
     def principal_due_within_a_year(account)
-      schedule = account.accountable.amortization_schedule if account.loan?
-      raise Unvalued, "missing_loan_schedule" unless schedule
-
-      schedule.payments
+      principal = loan_schedule(account).payments
         .select { |payment| payment.date.after?(valued_on) && payment.date <= valued_on >> 12 }
         .sum { |payment| payment.principal.amount }
-    end
 
-    # The last balance of each account on or before the valuation date.
-    def balances
-      @balances ||= Balance.joins(:account)
-        .where(account_id: accounts.reorder(nil).select(:id), date: ..valued_on)
-        .where("balances.currency = accounts.currency")
-        .select("DISTINCT ON (balances.account_id) balances.*")
-        .order(:account_id, date: :desc)
-        .index_by(&:account_id)
+      principal * valuation.rate(account.currency)
     end
 end

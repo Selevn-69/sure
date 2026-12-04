@@ -29,6 +29,14 @@ default_nisab_metals:
   shafii:  { metal: gold, source: AAOIFI 3/2/2 }
   hanbali: { metal: gold, source: AAOIFI 3/2/2 }
 
+# How long wealth must stay at the nisab. See Zakat::Hawl for what each rule means.
+# Verify with a scholar: the Maliki rule for cash.
+hawl_rules:
+  hanafi:  { rule: start_and_end, source: S1 }
+  maliki:  { rule: throughout, source: S2 }
+  shafii:  { rule: throughout, source: S3 }
+  hanbali: { rule: throughout, source: S4 }
+
 rulings:
   cash:
     hanafi:  { treatment: count, source: S1 }

@@ -2,9 +2,10 @@ require "test_helper"
 
 # The numbered examples are the worked examples in docs/zakat/zakat-research.md.
 class Zakat::CalculatorTest < ActiveSupport::TestCase
-  include BalanceTestHelper
+  include BalanceTestHelper, EntriesTestHelper
 
   ZAKAT_DATE = Date.new(2026, 12, 1)
+  YEAR_START = ZAKAT_DATE - 354
   MADHHABS = Zakat::Rulings::MADHHABS
 
   setup do
@@ -16,6 +17,27 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     add_account "cash", 10_000
 
     assert_zakat 250, MADHHABS
+  end
+
+  test "example 2: a backdated withdrawal below the nisab" do
+    account = add_account "cash", nil
+    Account::OpeningBalanceManager.new(account).set_opening_balance(balance: 10_000, date: YEAR_START - 1)
+    create_transaction(account: account, date: YEAR_START + 300, amount: -7_000)
+    rebuild_balances(account)
+
+    assert_zakat 425, MADHHABS
+
+    create_transaction(account: account, date: YEAR_START + 150, amount: 7_000)
+    rebuild_balances(account)
+
+    assert_zakat 250, %w[hanafi]
+    assert_zakat 0, %w[shafii hanbali maliki]
+    assert_zakat 250, MADHHABS, nisab_metal: "silver"
+
+    assert_equal YEAR_START, calculator("hanafi").hawl.starts_on
+    assert_equal YEAR_START + 300, calculator("shafii").hawl.starts_on
+    assert_match "start and end", calculator("hanafi").hawl.description
+    assert_match "every day", calculator("shafii").hawl.description
   end
 
   test "example 3: debts" do
@@ -76,6 +98,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     ExchangeRate.create!(from_currency: "ILS", to_currency: "USD", date: Date.current, rate: 1)
 
     assert_zakat 260.14, MADHHABS
+    assert_zakat 268.15, MADHHABS, calendar: "solar"
   end
 
   test "a line shows the amount, rule, madhhab, source and metal price" do
@@ -145,6 +168,30 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_zakat 0, MADHHABS
   end
 
+  test "money moved out of an account closed during the year doesn't break the hawl" do
+    old = add_account "cash", 10_000
+    new = add_account "cash", nil
+    create_balance(account: new, date: ZAKAT_DATE - 100, balance: 10_000)
+    old.update!(status: "disabled", disabled_at: ZAKAT_DATE - 100)
+
+    assert_zakat 250, MADHHABS
+    assert_nil line("hanafi", old)
+  end
+
+  test "reports accounts whose history starts during the year" do
+    add_account "cash", 10_000
+    linked = add_account "cash", nil
+    create_balance(account: linked, date: ZAKAT_DATE - 90, balance: 500)
+
+    assert_equal [ linked ], calculator("hanafi").accounts_without_full_history
+  end
+
+  test "a zakat date still to come is estimated from today's balances" do
+    add_account "cash", 10_000
+
+    assert_zakat 250, MADHHABS, zakat_date: Date.current + 30
+  end
+
   test "needs complete settings" do
     assert_raises(ArgumentError) { Zakat::Calculator.new(@user) }
   end
@@ -154,9 +201,14 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
       account = Account.create!(
         family: @user.family, owner: @user, name: category, balance: balance || 0, currency: currency, accountable: accountable
       )
-      create_balance(account: account, date: ZAKAT_DATE, balance: balance) if balance
+      create_balance(account: account, date: ZAKAT_DATE - 365, balance: balance) if balance
       account.create_zakat_classification!(category: category, classified_by: @user, **metal)
       account
+    end
+
+    # What a sync does after an entry changes.
+    def rebuild_balances(account)
+      Balance::Materializer.new(account, strategy: :forward).materialize_balances
     end
 
     # Gold nisab, $100 a gram for gold and $1 for silver, as in the research.

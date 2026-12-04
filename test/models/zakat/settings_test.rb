@@ -52,6 +52,12 @@ class Zakat::SettingsTest < ActiveSupport::TestCase
     assert_invalid :zakat_date, zakat_date: "2026-02-31"
   end
 
+  test "the year is lunar unless the user picks solar" do
+    assert_equal 354, build.year.days
+    assert_equal 365, build(calendar: "solar").year.days
+    assert_invalid :calendar, calendar: "nope"
+  end
+
   test "prices must be numbers above 0" do
     [ 0, -1, "abc", "1,000" ].each do |price|
       assert_invalid :gold_price, gold_price: price

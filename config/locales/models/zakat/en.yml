@@ -1,6 +1,9 @@
 ---
 en:
   zakat:
+    hawl_rules:
+      start_and_end: "Your wealth must reach the nisab at the start and end of the year, and never drop to zero."
+      throughout: "Your wealth must stay at or above the nisab every day of the year."
     not_calculated:
       unclassified: "Not calculated: choose a zakat category for this account."
       missing_balance: "Not calculated: there is no balance on or before the zakat date."
