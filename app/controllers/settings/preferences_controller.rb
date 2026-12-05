@@ -17,7 +17,13 @@ class Settings::PreferencesController < ApplicationController
   # UsersController#update flow (which expects a full user form payload).
   def update
     @user = Current.user
-    user_params = params.permit(user: [ :preview_features_enabled, :push_budget_warnings_enabled ]).fetch(:user, {})
+    user_params = params.permit(user: [ :preview_features_enabled, :push_budget_warnings_enabled, :zakat_enabled, :zakat_madhhab ]).fetch(:user, {})
+
+    if user_params.key?(:zakat_enabled)
+      Zakat::Settings.new(@user).save_opt_in(enabled: user_params[:zakat_enabled], madhhab: user_params[:zakat_madhhab])
+      return redirect_to settings_preferences_path
+    end
+
     preview_changed = false
 
     @user.with_locked_preferences do |updated_prefs|

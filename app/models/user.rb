@@ -773,6 +773,12 @@ class User < ApplicationRecord
     with_locked_preferences { |prefs| prefs["show_balance_updates"] = shown }
   end
 
+  # Off until turned on in Settings > Preferences or during onboarding. Hides
+  # the Zakat page and its sidebar link while off.
+  def zakat_enabled?
+    preferences&.dig("zakat", "enabled") == true
+  end
+
   MANUAL_ACCOUNT_ORDER_LIMIT = 500
 
   # Drag-and-drop order of accounts per account group, keyed by accountable

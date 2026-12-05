@@ -1,6 +1,12 @@
 ---
 en:
   zakat:
+    not_enabled: "Zakat is off. Turn on Calculate zakat in Preferences to use it."
+    opt_in_fields:
+      enabled: "Calculate zakat"
+      enabled_hint: "Show the Zakat page, which estimates the zakat due on the accounts you own."
+      madhhab: "Madhhab"
+      madhhab_prompt: "Choose later"
     settings:
       edit:
         title: "Zakat settings"
@@ -14,6 +20,7 @@ en:
         gold_price: "Gold price per gram (%{currency})"
         silver_price: "Silver price per gram (%{currency})"
         price_hint: "Enter the price of pure metal on your zakat date."
+        manual_prices: "In this hackathon version you enter gold and silver prices by hand. A live price feed could come later, but it needs a reliable price API that copes with rate limits and gives a dated source for every price."
         save: "Save"
       update:
         success: "Zakat settings saved"

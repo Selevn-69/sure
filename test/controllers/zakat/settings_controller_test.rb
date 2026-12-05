@@ -4,6 +4,7 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
   setup do
     ensure_tailwind_build
     @user = users(:family_admin)
+    Zakat::Settings.new(@user).save_opt_in(enabled: true, madhhab: nil)
     sign_in @user
   end
 
@@ -12,6 +13,18 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "select[name='zakat_settings[madhhab]']"
+    assert_match "enter gold and silver prices by hand", response.body
+  end
+
+  test "is closed while zakat is off" do
+    Zakat::Settings.new(@user).save_opt_in(enabled: false, madhhab: nil)
+
+    get edit_zakat_settings_url
+    assert_redirected_to settings_preferences_url
+
+    patch zakat_settings_url, params: { zakat_settings: valid_params }
+    assert_redirected_to settings_preferences_url
+    assert_nil Zakat::Settings.new(@user.reload).madhhab
   end
 
   test "saves only the signed-in user's settings" do
@@ -19,6 +32,7 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to zakat_url
     assert_equal "hanafi", Zakat::Settings.new(@user.reload).madhhab
+    assert @user.zakat_enabled?
     assert_nil Zakat::Settings.new(users(:family_member)).madhhab
   end
 
@@ -27,7 +41,7 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_match "Silver price is not a number", response.body
-    assert_nil @user.reload.preferences["zakat"]
+    assert_nil Zakat::Settings.new(@user.reload).madhhab
   end
 
   test "requires signing in" do

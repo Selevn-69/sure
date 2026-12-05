@@ -1,5 +1,6 @@
 # A user's zakat settings, stored under "zakat" in users.preferences.
-# They are valid only when there is enough to work out the nisab.
+# They are valid only when there is enough to work out the nisab. Zakat is off
+# until the user turns it on (see #save_opt_in).
 class Zakat::Settings
   include ActiveModel::Model
   include ActiveModel::Attributes
@@ -19,6 +20,7 @@ class Zakat::Settings
 
   Price = Data.define(:metal, :per_gram, :entered_on, :outdated)
 
+  attribute :enabled, :boolean, default: false
   attribute :madhhab, :string
   attribute :nisab_metal, :string
   attribute :zakat_date, :date
@@ -71,6 +73,23 @@ class Zakat::Settings
 
   def currency
     @user.family.primary_currency_code
+  end
+
+  # Saves only whether zakat is on and the madhhab, from Preferences or
+  # onboarding, so it works before the rest of the settings are filled in.
+  def save_opt_in(enabled:, madhhab:)
+    madhhab = madhhab.presence
+    if madhhab && Zakat::Rulings::MADHHABS.exclude?(madhhab)
+      errors.add(:madhhab, :inclusion, value: madhhab)
+      return false
+    end
+
+    assign_attributes(enabled: enabled, madhhab: madhhab)
+    @user.with_locked_preferences do |prefs|
+      prefs["zakat"] = (prefs["zakat"] || {}).merge("enabled" => self.enabled == true, "madhhab" => madhhab)
+    end
+    changes_applied
+    true
   end
 
   def save

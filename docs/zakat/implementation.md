@@ -8,6 +8,7 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
 
 ## What it does
 
+- Is **off until you turn it on**. Each user chooses for themselves; while it's off the Zakat page and its sidebar link are hidden.
 - Works out the zakat you owe on the accounts **you own** in Sure, following the madhhab you choose: Hanafi, Maliki, Shafi'i or Hanbali.
 - Values each account on your zakat date, converts it to your family's main currency, deducts debts where your madhhab allows, and compares the total with the nisab.
 - Checks the hawl (the one-year rule) from Sure's daily balance history, using your madhhab's rule.
@@ -17,18 +18,19 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
 
 ## How to use it
 
-1. **Open Zakat** in the sidebar. The first time, the page asks you to set up.
-2. **Fill in the settings** (also reachable later through **Settings** on the Zakat page):
+1. **Turn zakat on.** In **Settings → Preferences → Zakat**, switch on **Calculate zakat** and pick your madhhab (you can pick it later). New users get the same choice on the **Configure your preferences** step of onboarding. Turning it off again hides the page and keeps your settings.
+2. **Open Zakat** in the sidebar. The first time, the page asks you to set up.
+3. **Fill in the settings** (also reachable later through **Settings** on the Zakat page):
    - **Madhhab**: Hanafi, Maliki, Shafi'i or Hanbali.
    - **Nisab based on**: gold or silver. Leave it on the default to follow your madhhab (silver for Hanafi, gold for the others).
    - **Zakat date**: the last day of your zakat year.
    - **Zakat year**: lunar (354 days, 2.5%) or solar (365 days, 2.577%).
-   - **Gold and silver price per gram** of pure metal, in your main currency, on your zakat date. The price for your nisab metal is required. The app remembers the day you entered each price.
-3. **Give each account a zakat category.** Every account you own appears in **Zakat by account**. Click **Choose** (or **Edit**) and pick what the account is: cash, stored gold, worn jewelry, your home, a rental property, stock for resale, money owed to you, a loan, and so on (full list below). Asset accounts only offer asset categories and liability accounts only debt categories. Your choice is taken as your intent: the same flat can be your home, a rental or stock for resale.
-4. **For gold and silver, optionally enter weight and purity.** Give grams and karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
-5. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
-6. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
-7. **Pay outside Sure.** The app doesn't record payment.
+   - **Gold and silver price per gram** of pure metal, in your main currency, on your zakat date. The price for your nisab metal is required. The app remembers the day you entered each price. In this hackathon version prices are always typed in by hand; the form says so (see [known limits](#known-limits)).
+4. **Give each account a zakat category.** Every account you own appears in **Zakat by account**. Click **Choose** (or **Edit**) and pick what the account is: cash, stored gold, worn jewelry, your home, a rental property, stock for resale, money owed to you, a loan, and so on (full list below). Asset accounts only offer asset categories and liability accounts only debt categories. Your choice is taken as your intent: the same flat can be your home, a rental or stock for resale.
+5. **For gold and silver, optionally enter weight and purity.** Give grams and karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
+6. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
+7. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
+8. **Pay outside Sure.** The app doesn't record payment.
 
 ## How it calculates
 
@@ -145,7 +147,7 @@ Items marked 🔍 should be confirmed with a scholar.
 ## Known limits
 
 - **Only the amount due on the zakat date.** The app doesn't track whether zakat was paid, or what happens to the wealth afterwards. If wealth is lost after the zakat year completes, zakat is still owed in all four madhhabs, except that Hanafis waive it if the loss wasn't the owner's fault (al-Kasani, *Bada'i' al-Sana'i'*; Ibn Qudama, *al-Mughni*). 🔍 Shafi'i and Maliki texts also discuss whether the owner had a chance to pay before the loss (*tamakkun*).
-- **Prices are entered by hand.** There is no live gold or silver price. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
+- **Prices are entered by hand** in this hackathon version. There is no live gold or silver price. A live feed is possible later, but it needs a reliable price API, handling of its rate limits, and a dated source for every price, so the result can still show which price on which day it used. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
 - **One zakat date per user.** No separate hawl is tracked for each new deposit, which the classical Maliki, Shafi'i and Hanbali rule would require.
 - **Short balance history.** Before an account's first balance in Sure its value is taken as zero, which can make the hawl look shorter than it was. The page warns when this happens.
 - **Weighed gold and silver have no history.** They are taken as held for the whole year.
@@ -160,11 +162,13 @@ Items marked 🔍 should be confirmed with a scholar.
 
 | Part | Where |
 |---|---|
+| Opt-in | `"enabled"` under `"zakat"` in `users.preferences`, read by `User#zakat_enabled?` and saved by `Zakat::Settings#save_opt_in` from Settings → Preferences (`Settings::PreferencesController`) and onboarding (`UsersController`). Fields in `app/views/zakat/_opt_in_fields.html.erb` |
+| Gate | `ZakatGateable` sends users who haven't opted in to Preferences; `zakat_nav_item` hides the sidebar link |
 | Zakat page | `/zakat` (`ZakatsController#show`), linked from the sidebar |
 | Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
 | Account categories | `/zakat/accounts/:id/classification/edit`, one row per account in `zakat_classifications` (`Zakat::Classification`) |
 | Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
 | Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
-| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb` |
+| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb`, plus the zakat cases in `test/controllers/settings/preferences_controller_test.rb`, `users_controller_test.rb` and `onboardings_controller_test.rb` |
 
 Nothing about the result is stored: it is worked out again from the current data on every visit.

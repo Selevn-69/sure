@@ -98,6 +98,47 @@ class Zakat::SettingsTest < ActiveSupport::TestCase
     end
   end
 
+  test "zakat is off until the user turns it on" do
+    assert_not @user.zakat_enabled?
+    assert_not Zakat::Settings.new(@user).enabled
+  end
+
+  test "turning zakat on saves the madhhab and keeps the other settings" do
+    build(gold_price: "100").save
+
+    assert Zakat::Settings.new(@user.reload).save_opt_in(enabled: "true", madhhab: "maliki")
+
+    settings = reloaded
+    assert @user.reload.zakat_enabled?
+    assert_equal "maliki", settings.madhhab
+    assert_equal BigDecimal("100"), settings.price("gold").per_gram
+
+    assert Zakat::Settings.new(@user).save_opt_in(enabled: "false", madhhab: "maliki")
+    assert_not @user.reload.zakat_enabled?
+  end
+
+  test "zakat can be turned on before choosing a madhhab" do
+    assert Zakat::Settings.new(@user).save_opt_in(enabled: true, madhhab: "")
+
+    assert @user.reload.zakat_enabled?
+    assert_nil reloaded.madhhab
+  end
+
+  test "turning zakat on rejects an unknown madhhab" do
+    settings = Zakat::Settings.new(@user)
+
+    assert_not settings.save_opt_in(enabled: true, madhhab: "nope")
+    assert settings.errors.include?(:madhhab)
+    assert_not @user.reload.zakat_enabled?
+  end
+
+  test "saving the full settings keeps zakat on" do
+    Zakat::Settings.new(@user).save_opt_in(enabled: true, madhhab: nil)
+
+    assert Zakat::Settings.new(@user.reload).tap { |s| s.assign_attributes(madhhab: "hanafi", zakat_date: "2026-12-01", silver_price: "1") }.save
+    assert @user.reload.zakat_enabled?
+  end
+
   private
     def build(**attributes)
       Zakat::Settings.new(@user).tap do |settings|

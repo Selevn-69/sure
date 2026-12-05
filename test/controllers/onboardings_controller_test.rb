@@ -33,6 +33,14 @@ class OnboardingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /preferences/i
   end
 
+  test "preferences page offers to calculate zakat" do
+    get preferences_onboarding_url
+
+    assert_response :success
+    assert_select "input[type=checkbox][name='user[zakat_enabled]']"
+    assert_select "select[name='user[zakat_madhhab]'] option[value='hanafi']"
+  end
+
   test "preferences page renders Series chart data without errors" do
     get preferences_onboarding_url
     assert_response :success

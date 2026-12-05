@@ -176,6 +176,19 @@ module ApplicationHelper
     )
   end
 
+  # Only for users who turned zakat on in Settings > Preferences or onboarding.
+  def zakat_nav_item
+    return nil unless Current.user&.zakat_enabled?
+
+    {
+      name: t("layouts.application.nav.zakat"),
+      path: zakat_path,
+      icon: "hand-coins",
+      icon_custom: false,
+      active: page_active?(zakat_path)
+    }
+  end
+
   # Wrapper around I18n.l to support custom date formats
   def format_date(object, format = :default, options = {})
     date = object.to_date

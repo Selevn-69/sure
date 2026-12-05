@@ -119,6 +119,15 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert @user.family.reload.manual_reconciliation?
   end
 
+  test "onboarding preferences can turn zakat on with a madhhab" do
+    patch user_url(@user), params: { user: { redirect_to: "tools", theme: "light", zakat_enabled: "true", zakat_madhhab: "hanbali" } }
+
+    assert_redirected_to tools_onboarding_url
+    assert @user.reload.zakat_enabled?
+    assert_equal "hanbali", Zakat::Settings.new(@user).madhhab
+    assert_equal "light", @user.theme
+  end
+
   test "any member can turn synced balance updates on and off for themselves" do
     sign_in @member = users(:family_member)
 

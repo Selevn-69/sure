@@ -1,4 +1,6 @@
 class Zakat::ClassificationsController < ApplicationController
+  include ZakatGateable
+
   before_action :set_classification
 
   def edit

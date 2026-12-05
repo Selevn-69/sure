@@ -1,4 +1,6 @@
 class Zakat::SettingsController < ApplicationController
+  include ZakatGateable
+
   before_action :set_settings
 
   def edit

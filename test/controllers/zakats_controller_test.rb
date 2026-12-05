@@ -8,6 +8,7 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.local(2026, 12, 5, 12)
     @user = users(:family_admin)
     @account = accounts(:depository)
+    turn_on_zakat(@user)
     sign_in @user
   end
 
@@ -17,10 +18,22 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
-  test "sidebar links to the zakat page" do
+  test "sidebar links to the zakat page only when zakat is on" do
     get root_url
-
     assert_select "a[href=?]", zakat_path
+
+    Zakat::Settings.new(@user.reload).save_opt_in(enabled: false, madhhab: nil)
+    get root_url
+    assert_select "a[href=?]", zakat_path, count: 0
+  end
+
+  test "sends users who haven't turned zakat on to Preferences" do
+    sign_in users(:family_member)
+
+    get zakat_url
+
+    assert_redirected_to settings_preferences_url
+    assert_equal I18n.t("zakat.not_enabled"), flash[:alert]
   end
 
   test "asks for settings first" do
@@ -69,6 +82,7 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
 
   test "doesn't show accounts shared by someone else" do
     member = users(:family_member)
+    turn_on_zakat(member)
     save_settings(member)
     sign_in member
 
@@ -79,6 +93,10 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def turn_on_zakat(user)
+      assert Zakat::Settings.new(user).save_opt_in(enabled: true, madhhab: nil)
+    end
+
     def save_settings(user)
       settings = Zakat::Settings.new(user)
       settings.assign_attributes(madhhab: "shafii", zakat_date: "2026-12-01", gold_price: "100")

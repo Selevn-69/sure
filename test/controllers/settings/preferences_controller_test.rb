@@ -213,4 +213,24 @@ class Settings::PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='user[family_attributes][manual_reconciliation]']", count: 0
   end
+
+  test "any user can turn zakat on with a madhhab, and off again" do
+    member = users(:family_member)
+    sign_in member
+
+    get settings_preferences_url
+    assert_select "input[type=checkbox][name='user[zakat_enabled]']:not([checked])"
+    assert_select "select[name='user[zakat_madhhab]']"
+
+    patch settings_preferences_url, params: { user: { zakat_enabled: "true", zakat_madhhab: "shafii" } }
+
+    assert_redirected_to settings_preferences_url
+    assert member.reload.zakat_enabled?
+    assert_equal "shafii", Zakat::Settings.new(member).madhhab
+    assert_not users(:family_admin).zakat_enabled?
+
+    patch settings_preferences_url, params: { user: { zakat_enabled: "false", zakat_madhhab: "shafii" } }
+
+    assert_not member.reload.zakat_enabled?
+  end
 end

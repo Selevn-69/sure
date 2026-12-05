@@ -3,6 +3,8 @@ en:
   settings:
     preferences:
       show:
+        zakat_title: Zakat
+        zakat_subtitle: Estimate the zakat due on your accounts, following your madhhab.
         show_balance_updates: Synced balance updates
         show_balance_updates_hint: Always list the daily balances that bank syncing records in the activity of linked accounts
         country: Country

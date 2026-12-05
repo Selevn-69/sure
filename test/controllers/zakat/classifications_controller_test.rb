@@ -5,7 +5,16 @@ class Zakat::ClassificationsControllerTest < ActionDispatch::IntegrationTest
     ensure_tailwind_build
     @owner = users(:family_admin)
     @account = accounts(:depository)
+    Zakat::Settings.new(@owner).save_opt_in(enabled: true, madhhab: nil)
     sign_in @owner
+  end
+
+  test "is closed while zakat is off" do
+    Zakat::Settings.new(@owner).save_opt_in(enabled: false, madhhab: nil)
+
+    get edit_zakat_account_classification_url(@account)
+
+    assert_redirected_to settings_preferences_url
   end
 
   test "the owner tags and untags an account" do
@@ -89,6 +98,7 @@ class Zakat::ClassificationsControllerTest < ActionDispatch::IntegrationTest
 
     def assert_no_access(user)
       @account.create_zakat_classification!(category: "cash", classified_by: @owner)
+      Zakat::Settings.new(user).save_opt_in(enabled: true, madhhab: nil)
       sign_in user
 
       get edit_zakat_account_classification_url(@account)

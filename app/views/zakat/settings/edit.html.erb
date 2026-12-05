@@ -16,6 +16,7 @@
       <%= form.select :calendar,
                       Zakat::Settings::YEARS.keys.map { |calendar| [t("zakat.calendars.#{calendar}"), calendar] },
                       { label: t(".calendar") } %>
+      <%= render DS::Alert.new(message: t(".manual_prices"), variant: :info) %>
       <%= form.number_field :gold_price, label: t(".gold_price", currency: @settings.currency), min: 0, step: :any %>
       <%= form.number_field :silver_price, label: t(".silver_price", currency: @settings.currency), min: 0, step: :any, help_text: t(".price_hint") %>
 
