@@ -1,5 +1,75 @@
 # Zakat in Sure
 
+## Judge's summary
+
+### What we built
+
+- A **Zakat page** that works out the zakat each user owes on the accounts they own in Sure, under the Hanafi, Maliki, Shafi'i or Hanbali madhhab, on the user's zakat date. It is off until the user opts in.
+- A **rulings matrix** ([`config/zakat_rulings.yml`](../../config/zakat_rulings.yml)): 18 asset and debt categories × 4 madhhabs, each cell a treatment (count, exempt, deduct, flag) with its source.
+- **Automatic categories** from Sure's own account types, with one question in the property and other-asset forms for what Sure can't know. Every line says **Auto** or **You chose**, and the owner can change it.
+- **Nisab, hawl and rate** from Sure's daily balance history: 85 g gold or 595 g silver, each madhhab's one-year rule checked day by day, 2.5% lunar or 2.577% solar, with debts deducted where the madhhab allows.
+- **An explanation for every line**: amount, treatment, the rule in plain words, the madhhab and the source. Lines that need a scholar are **flagged**, and missing data means **Not calculated** with the reason, never a guess.
+
+### How each brief requirement is met
+
+| Requirement | Status | How | Proof |
+|---|---|---|---|
+| Users see their expected zakat, calculated from their records in Sure | Built | `Zakat::Calculator` values every owned account from Sure's balances on the zakat date | [`../../test/controllers/zakats_controller_test.rb`](../../test/controllers/zakats_controller_test.rb) "shows what is due and one line per account"; [`../../test/models/zakat/calculator_test.rb`](../../test/models/zakat/calculator_test.rb) "example 1: simple cash" |
+| Users understand how each amount was calculated and which rule was used | Built | Each line shows amount, treatment, rule text, madhhab and source; the summary shows nisab, wealth after debts and when the hawl started | [`../../test/models/zakat/calculator_test.rb`](../../test/models/zakat/calculator_test.rb) "a line shows the amount, rule, madhhab, source and metal price" and "every rule and reason has an explanation" |
+| Results update when records are added, edited, deleted or imported, including earlier months | Built; tests cover added backdated records only | Nothing is stored: the result is recalculated on every visit from Sure's daily balances, which Sure rebuilds from the earliest changed date after any add, edit, delete or import. Until Sure's background sync finishes, the page shows the previous figures, without a "recalculating" notice | [`../../test/models/zakat/calculator_test.rb`](../../test/models/zakat/calculator_test.rb) "example 2: a backdated withdrawal below the nisab". No zakat-specific test for edits, deletes or imports; they use the same balance rebuild |
+| Nice to have: monthly breakdown | **Not built** | The result is for the zakat date only | none |
+| Docs cover implemented rules, sources, assumptions and known limits | Built | This file: [rules](#rules-per-madhhab), [sources](#sources), [assumptions](#assumptions), [known limits](#known-limits); background in [zakat-research.md](zakat-research.md) | this file |
+| All existing features keep working and all tests pass | Built | Full suite run; see [test results](#test-results) | [test results](#test-results) |
+| Sure's rules about who can see and change data are kept | Built | Only accounts the user **owns** count; only the owner can categorise them (not family admins, not full-control shares); every zakat page is closed to users who haven't opted in | [`../../test/models/zakat/calculator_test.rb`](../../test/models/zakat/calculator_test.rb) "only counts accounts the user owns"; [`../../test/controllers/zakats_controller_test.rb`](../../test/controllers/zakats_controller_test.rb) "doesn't show accounts shared by someone else"; [`classifications_controller_test.rb`](../../test/controllers/zakat/classifications_controller_test.rb) "a family admin can't tag or untag another member's account"; [`account_questions_test.rb`](../../test/controllers/zakat/account_questions_test.rb) "someone the account is shared with can't answer for the owner" |
+
+### Edge cases
+
+Treatments: **count** = added, **exempt** = left out, **deduct** = subtracted, **flag** = left out with an explanation and "ask a scholar". Unless a file is named, tests are in [`calculator_test.rb`](../../test/models/zakat/calculator_test.rb).
+
+| Case | Hanafi | Maliki | Shafi'i | Hanbali | Test |
+|---|---|---|---|---|---|
+| Cash and bank balances | count | count | count | count | "example 1: simple cash" |
+| Balance dips below nisab mid-year (backdated) | still due: only start and end matter | year restarts | year restarts | year restarts | "example 2: a backdated withdrawal below the nisab"; [`hawl_test.rb`](../../test/models/zakat/hawl_test.rb) |
+| Gold and silver stored (bars, coins), by weight and karat | count | count | count | count | "example 4: worn and stored gold" |
+| Silver entered as fineness (925) | 925 becomes 22.2 karat | same | same | same | [`classifications_controller_test.rb`](../../test/controllers/zakat/classifications_controller_test.rb) "silver fineness is saved as karat and shown as fineness" |
+| Jewelry worn | **count** | exempt | exempt | exempt | "example 4: worn and stored gold" |
+| Foreign currencies | count at the zakat-date rate | same | same | same | "example 8: two currencies at the zakat date's rate" |
+| Residence | exempt | exempt | exempt | exempt | "example 5: real estate by intent" |
+| Rental property (building) | exempt; rent counts in the bank balance | exempt | exempt | exempt | "example 5: real estate by intent" |
+| Property or land for resale | count | count | count | count | [`rulings_test.rb`](../../test/models/zakat/rulings_test.rb) "every category has a valid, sourced ruling in every madhhab" (matrix check only; no worked example) |
+| Land for resale, held for a better price | count | **flag**: one year's zakat when sold | count | count | "example 5: real estate by intent" |
+| Land kept with no plan to sell | exempt | exempt | exempt | exempt | "example 5: real estate by intent" |
+| Ownership: account shared with you | not counted | not counted | not counted | not counted | "only counts accounts the user owns" |
+| Money owed to you, likely repaid | count | **flag**: one year's zakat when repaid | count | count | "example 6: money owed to you" |
+| Money owed to you, doubtful | flag | flag | flag | flag | "example 6: money owed to you" (a different explanation per madhhab) |
+| Short-term debts (cards, personal) | deduct | deduct | **not deducted** | deduct | "example 3: debts" |
+| Mortgage and other loans | deduct next 12 months of principal, no interest | same | **not deducted** | same | "example 3: debts" |
+| Shares and funds traded | count | count | count | count | "every account type without an answer takes its automatic category, or waits for one" |
+| Shares held long term | flag | flag | flag | flag | [`rulings_test.rb`](../../test/models/zakat/rulings_test.rb) "every category has a valid, sourced ruling in every madhhab" (matrix check only) |
+| Pension or retirement account | flag, with three scholarly views | flag | flag | flag | "a retirement account is flagged automatically, with the three views, and left out of the total" |
+| Crypto | count, with the dissenting fatwa shown | count | count | count | "crypto names the scholarly disagreement and its source" |
+| Missing balance, exchange rate, metal price or loan schedule | Not calculated, with the reason | same | same | same | "accounts that can't be valued are not calculated, with the reason" |
+
+### Limits we state honestly
+
+- **Monthly breakdown: not built.** The result is for the zakat date only.
+- **Ask a mufti: placeholder.** The button opens a question box that says it isn't implemented; nothing is saved or sent.
+- **Gold and silver prices are entered by hand.** There is no live price feed.
+- **One zakat date per user**, with no separate hawl for each deposit, and no Hijri calendar (354 or 365 days).
+- **Automatic categories are guesses** from the account type until the owner changes them, for example long-term shares counted as traded.
+- **Flagged categories** (pensions, long-term shares, doubtful receivables, some Maliki cases) are left out of the total for the user to decide with a scholar.
+- **Not covered**: interest separated from principal, debt due dates, joint ownership, children's accounts, livestock, crops, minerals, zakat al-fitr, tracking payment or later loss of wealth, and translations.
+- **Results follow Sure's background sync.** Right after an edit or import the page can show the old figures until the sync finishes.
+
+The full list is in [known limits](#known-limits).
+
+### Test results
+
+- **Full Rails suite**: 20,407 runs, 0 failures, 0 errors, 9 skips, on commit `fc3a9f570`. The one later code change (`af1ce2a96`, moving the Ask a mufti button) was checked with its own test file: 11 runs, 0 failures.
+- **Brakeman**: 0 security warnings, on commit `fc3a9f570`.
+- **RuboCop and ERB lint**: no offenses on the changed files.
+- **Not run**: system tests and Biome (no JavaScript was changed).
+
 This is the one document that explains the zakat feature: what it does, how to use it, how it calculates, the rules it follows in each madhhab and where they come from, and what it can't do. It describes the app as it is today and is updated in the same commit as every code change.
 
 Background material sits next to it: [zakat-research.md](zakat-research.md) (the fuller fiqh research, disagreements and worked examples), [sure-data-map.md](sure-data-map.md) (how Sure stores the data zakat relies on) and [decision-log.md](decision-log.md) (choices made along the way, with reasons).
