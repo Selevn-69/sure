@@ -32,7 +32,7 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
    - **Other asset**: is it gold or silver kept as savings, gold or silver jewelry you wear, goods to sell (now, or held for a better price), money someone owes you (likely or unlikely to be repaid), business equipment, or something else for personal use? For gold and silver you can also give the weight in grams and the purity: karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
 
    These usual answers come first, under **Usual for this kind of account**, worded for the type. Every other category that fits follows under **Other categories**, so nothing is hidden. "Not sure yet" leaves the account out of the total, marked **Not calculated**, with an **Answer** button on the Zakat page.
-5. **Check the categories on the Zakat page.** Each line shows its category and whether it is **Auto** (from the account type) or **You chose**. Click **Change** to pick any category that fits, from the same grouped list as the account form, for example worn jewelry, a pension, long-term shares or a car held for resale. Your choice is taken as your intent. In the same dialog, **Use automatic** goes back to the automatic category, and **Clear answer** removes the answer for a property or other asset.
+5. **Check the categories on the Zakat page.** Each line shows its amount (debts shown as negative), its category and whether it is **Auto** (from the account type) or **You chose**. Click **Change** to pick any category that fits, from the same grouped list as the account form, for example worn jewelry, a pension, long-term shares or a car held for resale. Weighed gold and silver also show the price per gram used and the day you entered it. Your choice is taken as your intent. In the same dialog, **Use automatic** goes back to the automatic category, and **Clear answer** removes the answer for a property or other asset.
 6. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
 7. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
 
@@ -59,10 +59,21 @@ Your choice comes first. Without one, the account takes the automatic category f
 | Credit card | Short-term debt | deduct (not in Shafi'i) |
 | Loan | Long-term loan: next 12 months of principal | deduct (not in Shafi'i) |
 | Other liability | Short-term debt | deduct (not in Shafi'i) |
-| Property | None: the form asks home, rented out or for sale | |
-| Other asset | None: the form asks gold, silver, goods to sell, money owed to you, or something else | |
+| Property | None: the form asks how it's used (see [step 4](#how-to-use-it)) | until answered: Not calculated |
+| Other asset | None: the form asks what it is (see [step 4](#how-to-use-it)) | until answered: Not calculated |
 
 Only the owner answers or overrides, because zakat is owed by the owner; someone an account is shared with doesn't see the question.
+
+### What you can enter
+
+The app refuses, with a message, rather than saving:
+
+- a madhhab, nisab metal or calendar that isn't one of the listed ones, or a missing zakat date;
+- a missing price for the nisab metal, or any price that isn't a number above 0 (so "1,000" is rejected rather than read as 1);
+- a debt category on an asset account, or an asset category on a debt;
+- grams that aren't above 0, grams without a purity, or a purity outside 1–24 karat (fineness above 24, such as 925, is converted first);
+- grams or purity on anything other than a gold or silver category; changing such an account to another category drops them;
+- an answer or override from anyone but the account's owner, including family admins and people the account is shared with, even with full control.
 
 ### Value on the zakat date
 
@@ -203,6 +214,8 @@ Items marked 🔍 should be confirmed with a scholar.
 | Answers and overrides | One row per account in `zakat_classifications` (`Zakat::Classification`), only when the owner chose. Written from the account forms as nested attributes (`ZakatAnswerable`, `app/views/zakat/_account_question.html.erb`) and from the Zakat page's Change dialog (`/zakat/accounts/:id/classification/edit`). Both dropdowns come from `ZakatHelper#zakat_category_options` |
 | Ask a mufti (placeholder) | `/zakat/accounts/:id/mufti_question` (`Zakat::MuftiQuestionsController`), linked from lines waiting for an answer. Renders a dialog only; there is no create action |
 | Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
+| Database | One table, `zakat_classifications` (migration `20261205120000_create_zakat_classifications.rb`): `account_id` (unique, deleted with the account), `category`, `grams`, `karat`. Everything else lives in `users.preferences` |
+| Wording | `config/locales/models/zakat/en.yml` (categories, rules per madhhab, Not calculated reasons), `config/locales/views/zakat/en.yml` (settings, opt-in, account question, dropdown wording, Ask a mufti) and `config/locales/views/zakats/en.yml` (the Zakat page) |
 | Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
 | Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb`, `test/controllers/zakat/account_questions_test.rb`, plus the zakat cases in `test/controllers/settings/preferences_controller_test.rb`, `users_controller_test.rb` and `onboardings_controller_test.rb` |
 

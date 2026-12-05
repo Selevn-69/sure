@@ -51,7 +51,7 @@ clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
 
 ## Zakat
 
-This fork adds a **Zakat** page that estimates the zakat owed on the accounts you own, following the Hanafi, Maliki, Shafi'i or Hanbali madhhab, with the rule and source shown for every account. It is off until a user turns on **Calculate zakat** in Settings → Preferences or during onboarding. It is an estimate, not a fatwa. See [docs/zakat/implementation.md](docs/zakat/implementation.md) for what it does, how to use it, how it calculates, the rules per madhhab and its known limits.
+This fork adds a **Zakat** page that estimates the zakat owed on the accounts you own, following the Hanafi, Maliki, Shafi'i or Hanbali madhhab, with the rule and source shown for every account. Most accounts get their zakat category automatically from their Sure account type; properties and other assets ask one question in their own form. It is off until a user turns on **Calculate zakat** in Settings → Preferences or during onboarding. It is an estimate, not a fatwa. See [docs/zakat/implementation.md](docs/zakat/implementation.md) for what it does, how to use it, how it calculates, the rules per madhhab and its known limits.
 
 ## Forking and Attribution
 

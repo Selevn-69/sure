@@ -25,3 +25,16 @@ Newest at the bottom. Each entry: date, decision, why, alternatives considered.
 - **Ask a mufti is a visible placeholder (change 4).** Flagged lines get an **Ask a mufti** button that opens a question box with a drafted question, a "Not implemented yet" notice and a disabled send button. Nothing is saved or sent. This stands in for the "question the user can take to a scholar" planned on 2026-12-04, which had not been built. Why: shows where the flow goes without pretending a scholar is connected.
 - **Fuller zakat dropdowns (change 4).** The property and other-asset questions now offer every category that fits, with the usual answers for the type first, worded for it (property: home, rented out to tenants, bought to sell, held for a better price, used for my own business; other asset: stored or worn gold and silver, goods to sell, likely or doubtful money owed, business equipment, something else). The Zakat page's Change dialog uses the same list. Why: testers couldn't find a clear option for a rented flat in the short list.
 - **Ask a mufti sits next to Answer (change 5).** The button moved from flagged lines to lines still waiting for an answer (an unanswered property or other asset), styled like the Answer button beside it. Why: that's where the user is unsure what to fill in.
+
+### Decisions from the build steps, recorded after the fact
+
+These were made in steps 1 to 7 and documented in the code and in [implementation.md](implementation.md), but not logged here at the time.
+
+- **Settled from the 2026-12-04 proposals.** Madhhab, nisab metal, zakat date, calendar and prices live in `users.preferences`, with no migration. The hawl is 354 days (lunar) or 365 (solar), with no Hijri conversion. The account's category went into its own table, `zakat_classifications`, rather than a column on `accounts`. Why: it also holds grams and karat, enforces that only the owner sets it, and leaves Sure's core table untouched.
+- **Zakat is per owner.** Only accounts the user owns count, and only the owner can categorise them; family admins and full-control shares can't. Why: zakat is owed by each individual on what they own, not by the household.
+- **Nothing is stored about the result.** It is recalculated on every visit from Sure's daily balances. Why: an edit, a backdated transaction or an import must change the result, and a stored result would go stale.
+- **Zakat-date prices and exchange rates for the whole year.** Why: otherwise a price movement alone could make an earlier day dip below the nisab and restart the hawl, which isn't a change in what the user owns.
+- **Negative balances count as zero.** Why: an overdrawn account is not negative wealth, and an overpaid card is not a negative debt.
+- **Accounts closed during the zakat year are included.** Why: they held wealth until they closed, and moving money between accounts mustn't break the hawl.
+- **Prices are cleared when the family's main currency changes.** Why: they were entered in the old currency and would be wrong by the exchange rate.
+- **Missing data means "Not calculated", never a guess.** A missing balance, exchange rate, metal price or loan schedule leaves that account out with the reason. Why: the 2026-12-04 rule of no guessed amounts.
