@@ -165,6 +165,19 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_zakat 250, MADHHABS
   end
 
+  test "a retirement account is flagged automatically, with the three views, and left out of the total" do
+    add_account "cash", 10_000
+    pension = add_account nil, 30_000, accountable: Investment.new(subtype: "401k")
+    line = line("hanafi", pension)
+
+    assert_equal [ "pension", "flag", false ], [ line.category, line.treatment, line.chosen ]
+    assert_match "until you can withdraw", line.rule
+    assert_match "after penalties and tax", line.rule
+    assert_match "full balance every year", line.rule
+    assert_match "National Zakat Foundation", line.source
+    assert_zakat 250, MADHHABS
+  end
+
   test "crypto names the scholarly disagreement and its source" do
     line = line("hanafi", add_account(nil, 1_000, accountable: Crypto.new))
 

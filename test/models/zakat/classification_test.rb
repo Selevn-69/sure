@@ -109,6 +109,22 @@ class Zakat::ClassificationTest < ActiveSupport::TestCase
     assert_equal expected, actual
   end
 
+  test "retirement investments default to the flagged pension category, other investments to traded shares" do
+    category = ->(subtype) { Zakat::Classification.auto_category(Account.new(accountable: Investment.new(subtype: subtype))) }
+
+    %w[401k roth_ira sipp rrsp super pillar_3a nps pension retirement].each do |subtype|
+      assert_equal "pension", category.(subtype), subtype
+    end
+    %w[brokerage isa tfsa hsa 529_plan mutual_fund gold other].each do |subtype|
+      assert_equal "stocks_trading", category.(subtype), subtype
+    end
+    assert_equal "stocks_trading", category.(nil)
+  end
+
+  test "every retirement subtype is one of Sure's investment subtypes" do
+    assert_empty Zakat::Classification::RETIREMENT_SUBTYPES - Investment::SUBTYPES.keys
+  end
+
   test "automatic categories and answers fit the account type" do
     Accountable::TYPES.each do |type|
       account = Account.new(accountable: type.constantize.new)

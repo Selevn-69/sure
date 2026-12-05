@@ -16,6 +16,19 @@ class Zakat::Classification < ApplicationRecord
     "OtherLiability" => "debt_short_term"
   }.freeze
 
+  # Investment subtypes that are retirement accounts. Scholars differ on zakat
+  # before the money can be withdrawn, so they take the flagged pension category
+  # rather than counting as traded shares.
+  RETIREMENT_SUBTYPES = %w[
+    401k roth_401k 403b 457b tsp ira roth_ira sep_ira simple_ira
+    sipp workplace_pension_uk
+    rrsp dpsp prpp lira rrif lif lrif prif rlif
+    super smsf
+    pillar_3a riester
+    nps apy epf
+    pension retirement
+  ].freeze
+
   # Types whose zakat depends on what the owner does with them, so the account
   # form asks. Each answer is a category.
   QUESTIONS = {
@@ -51,6 +64,8 @@ class Zakat::Classification < ApplicationRecord
 
   # nil for a type the account form asks about.
   def self.auto_category(account)
+    return "pension" if account.accountable_type == "Investment" && account.subtype.in?(RETIREMENT_SUBTYPES)
+
     AUTO_CATEGORIES[account.accountable_type]
   end
 

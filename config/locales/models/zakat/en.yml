@@ -63,7 +63,7 @@ en:
       stocks_long_term:
         flag: "Not calculated: only your share of the company's zakatable assets counts. Ask a scholar."
       pension:
-        flag: "Not calculated: scholars differ on retirement funds you can't withdraw yet. Ask a scholar."
+        flag: "Not calculated: scholars differ on retirement funds you can't withdraw yet. Some say no zakat is due until you can withdraw, some count what you could withdraw now after penalties and tax, and some count the full balance every year. Ask a scholar."
       debt_short_term:
         shafii: "Debts aren't deducted in the Shafi'i school."
       debt_long_term:

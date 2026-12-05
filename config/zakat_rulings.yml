@@ -139,7 +139,9 @@ rulings:
     shafii:  { treatment: count, source: "S7, S11" }
     hanbali: { treatment: count, source: "S7, S11" }
 
-  # Retirement funds that cannot be withdrawn yet. Verify with a scholar.
+  # Retirement funds that cannot be withdrawn yet. Three views: no zakat until
+  # accessible; zakat on what could be withdrawn now after penalties and tax;
+  # zakat on the full balance yearly. Verify with a scholar.
   pension:
     hanafi:  { treatment: flag, source: S7 }
     maliki:  { treatment: flag, source: S7 }

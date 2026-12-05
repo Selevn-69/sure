@@ -50,7 +50,8 @@ Your choice comes first. Without one, the account takes the automatic category f
 | Sure account type | Automatic category | Treatment |
 |---|---|---|
 | Cash / bank account (Depository, every subtype) | Cash and bank balance | count |
-| Investment (every subtype) | Shares and funds you trade, at market value | count |
+| Investment, retirement subtypes: 401(k), Roth 401(k), 403(b), 457(b), TSP, IRA, Roth/SEP/SIMPLE IRA, SIPP, UK workplace pension, RRSP, DPSP, PRPP, LIRA, RRIF, LIF, LRIF, PRIF, RLIF, Super, SMSF, Pillar 3a, Riester, NPS, APY, EPF, Pension, Retirement | Pension or retirement fund you can't withdraw yet | flag: left out, with the three scholarly views [S7] |
+| Investment, every other subtype | Shares and funds you trade, at market value | count |
 | Crypto | Crypto, at market value | count; the line notes that some fatwas don't treat crypto as wealth [S7, S11] |
 | Vehicle | Personal use | exempt |
 | Credit card | Short-term debt | deduct (not in Shafi'i) |
@@ -137,6 +138,7 @@ Where the madhhabs differ, and why:
 - **Maliki trade goods held for a better price** (*muhtakir*) and **Maliki loans owed to you** pay one year's zakat when sold or collected, so they are flagged rather than counted each year [S2].
 - **Hawl**: Hanafis need nisab at the start and end of the year; the others need it throughout [S1–S4].
 - **Nisab metal**: the classical texts predate paper money. Many Hanafi muftis use silver (better for the poor); AAOIFI and many others use gold [AAOIFI 3/2/2, S6]. The app lets you choose.
+- **Retirement funds you can't withdraw yet**: scholars hold three views: no zakat until the money can be withdrawn; zakat on what could be withdrawn now, after penalties and tax; or zakat on the full balance every year [S7]. The app doesn't pick one: it flags the account, explains the views and leaves it out of the total.
 - **Crypto**: counted at market value, following most contemporary answers [S7]; some fatwas say crypto isn't wealth at all (see [zakat-research.md](zakat-research.md#8f-investments-crypto-pensions)).
 
 The rulings live in `config/zakat_rulings.yml`, so each madhhab is configuration rather than code. The full discussion, including views the app doesn't follow, is in [zakat-research.md](zakat-research.md#8-rulings-matrix).
@@ -166,13 +168,14 @@ Items marked 🔍 should be confirmed with a scholar.
 - Crypto counts as wealth, following the majority contemporary view. Some fatwas disagree. 🔍
 - Rent is counted through the bank account it lands in, not through the property.
 - The category you choose is taken as your intent (personal use, rental, resale).
-- Without a choice, the account type stands in for intent: every investment is shares you trade, every vehicle is for personal use, every loan is a long-term debt.
+- Without a choice, the account type stands in for intent: a retirement investment is a pension you can't withdraw yet, any other investment is shares you trade, every vehicle is for personal use, every loan is a long-term debt.
+- Every retirement subtype is treated as not yet withdrawable, including Canadian income funds (RRIF, LIF and similar) that are already paying out. 🔍
 - Each account has one owner, who owns all of it.
 
 ## Known limits
 
 - **Only the amount due on the zakat date.** The app doesn't track whether zakat was paid, or what happens to the wealth afterwards. If wealth is lost after the zakat year completes, zakat is still owed in all four madhhabs, except that Hanafis waive it if the loss wasn't the owner's fault (al-Kasani, *Bada'i' al-Sana'i'*; Ibn Qudama, *al-Mughni*). 🔍 Shafi'i and Maliki texts also discuss whether the owner had a chance to pay before the loss (*tamakkun*).
-- **Automatic categories are guesses from the account type.** A pension, a retirement account or long-term shares held in an Investment account are counted as traded shares, a dealer's car is treated as personal use, and a short loan is treated as long-term, until you change the line on the Zakat page. Sure's investment subtypes are not used yet.
+- **Automatic categories are guesses from the account type.** Long-term shares, or a retirement account saved under a non-retirement subtype, are counted as traded shares; a retirement fund you can already withdraw is still flagged; a dealer's car is treated as personal use; and a short loan is treated as long-term. Change the line on the Zakat page to correct any of these. Of the investment subtypes, only the retirement ones are used.
 - **Properties created through a valuation provider** skip the overview form, so they aren't asked how they're used. Answer on the Zakat page or in the property's edit form.
 - **Prices are entered by hand** in this hackathon version. There is no live gold or silver price. A live feed is possible later, but it needs a reliable price API, handling of its rate limits, and a dated source for every price, so the result can still show which price on which day it used. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
 - **One zakat date per user.** No separate hawl is tracked for each new deposit, which the classical Maliki, Shafi'i and Hanbali rule would require.
@@ -193,7 +196,7 @@ Items marked 🔍 should be confirmed with a scholar.
 | Gate | `ZakatGateable` sends users who haven't opted in to Preferences; `zakat_nav_item` hides the sidebar link |
 | Zakat page | `/zakat` (`ZakatsController#show`), linked from the sidebar |
 | Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
-| Automatic categories | `Zakat::Classification::AUTO_CATEGORIES` (by account type) and `QUESTIONS` (the types the account form asks about). Every type in `Accountable::TYPES` is in exactly one |
+| Automatic categories | `Zakat::Classification::AUTO_CATEGORIES` (by account type), `RETIREMENT_SUBTYPES` (investment subtypes that default to `pension`) and `QUESTIONS` (the types the account form asks about). Every type in `Accountable::TYPES` is in exactly one |
 | Answers and overrides | One row per account in `zakat_classifications` (`Zakat::Classification`), only when the owner chose. Written from the account forms as nested attributes (`ZakatAnswerable`, `app/views/zakat/_account_question.html.erb`) and from the Zakat page's Change dialog (`/zakat/accounts/:id/classification/edit`) |
 | Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
 | Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
