@@ -17,6 +17,12 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
+  test "sidebar links to the zakat page" do
+    get root_url
+
+    assert_select "a[href=?]", zakat_path
+  end
+
   test "asks for settings first" do
     get zakat_url
 

@@ -1,6 +1,6 @@
 # Zakat research for the Sure feature
 
-Team Outlier, FTS hackathon. Written Dec 4 2026. This is the Islamic-rulings half of our research. The app half is in [sure-data-map.md](sure-data-map.md).
+Team Outlier, FTS hackathon. Written Dec 4 2026. This is the Islamic-rulings half of our research. The app half is in [sure-data-map.md](sure-data-map.md). What was built is in [implementation.md](implementation.md).
 
 **How to read this file**
 
@@ -370,7 +370,9 @@ Contemporary:
 6. Exact IIFA resolution numbers and Taqi Usmani source title.
 7. Whether showing the Darul Uloom Karachi crypto fatwa next to the majority view is fair.
 
-## 12. Known limits (copy into docs/)
+## 12. Known limits (planned)
+
+The limits of what was actually built are in [implementation.md](implementation.md#known-limits).
 
 - One zakat date per user; no separate hawl per deposit.
 - Hawl = 354 days; no Hijri calendar conversion.

@@ -14,3 +14,5 @@ Newest at the bottom. Each entry: date, decision, why, alternatives considered.
 
 ## 2026-12-05
 - **Silver purity is entered as fineness (step 6).** The form lets users type fineness for silver, such as 925, and converts it to karat before saving: fineness ÷ 1000 × 24, so 925 becomes 22.2. Why: silver is sold by fineness, not karat.
+- **Zakat is always in the sidebar (step 7).** The link shows for every user; the page itself asks for settings before calculating anything, which is how users opt in. Why: a preview gate would hide it from the people who need it.
+- **Gold and silver prices are entered by hand for now.** The live-price fallback planned on 2026-12-04 is not built; see [implementation.md](implementation.md#known-limits).
