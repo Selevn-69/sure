@@ -35,5 +35,6 @@ en:
       actions: "Category"
       answer: "Answer"
       change: "Change"
+      ask_mufti: "Ask a mufti"
       auto: "Auto"
       chosen: "You chose"

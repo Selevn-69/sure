@@ -138,8 +138,10 @@ class Zakat::ClassificationTest < ActiveSupport::TestCase
   end
 
   test "the form asks how a property is used and what an other asset is" do
-    assert_equal %w[personal_use rental_property trade_goods], Zakat::Classification.answers_for(accounts(:property))
-    assert_equal %w[gold_stored silver_stored trade_goods receivable_good personal_use], Zakat::Classification.answers_for(@account)
+    assert_equal %w[personal_use rental_property trade_goods trade_goods_waiting business_assets],
+      Zakat::Classification.answers_for(accounts(:property))
+    assert_includes Zakat::Classification.answers_for(@account), "gold_jewelry_worn"
+    assert_includes Zakat::Classification.answers_for(@account), "receivable_doubtful"
     assert_empty Zakat::Classification.answers_for(accounts(:depository))
   end
 

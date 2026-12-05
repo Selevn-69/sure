@@ -95,9 +95,8 @@ class Zakat::Calculator
       Zakat::Rulings.find(category:, madhhab:)
     end
 
-    # The owner's choice, or else the automatic one for the account's type.
     def category_for(account)
-      account.zakat_classification&.category || Zakat::Classification.auto_category(account)
+      Zakat::Classification.category_for(account)
     end
 
     def line_for(account)

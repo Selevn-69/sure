@@ -24,6 +24,16 @@
   <% table.with_column(t(".madhhab")) { |line| t("zakat.madhhabs.#{line.madhhab}") } %>
   <% table.with_column(t(".source"), class: "text-xs text-secondary") { |line| line.source.to_s } %>
   <% table.with_column(t(".actions"), align: :right) do |line| %>
+    <div class="flex items-center justify-end gap-2">
+    <% if line.treatment == "flag" %>
+      <%= render DS::Link.new(
+            text: t(".ask_mufti"),
+            variant: "ghost",
+            size: :sm,
+            href: zakat_account_mufti_question_path(line.account),
+            frame: :modal
+          ) %>
+    <% end %>
     <%= render DS::Link.new(
           text: line.category ? t(".change") : t(".answer"),
           variant: "outline",
@@ -31,5 +41,6 @@
           href: edit_zakat_account_classification_path(line.account),
           frame: :modal
         ) %>
+    </div>
   <% end %>
 <% end %>

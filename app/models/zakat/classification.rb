@@ -30,10 +30,14 @@ class Zakat::Classification < ApplicationRecord
   ].freeze
 
   # Types whose zakat depends on what the owner does with them, so the account
-  # form asks. Each answer is a category.
+  # form asks. Each answer is a category; these are listed first, in words that
+  # fit the type, and every other category that fits follows them.
   QUESTIONS = {
-    "Property" => %w[personal_use rental_property trade_goods],
-    "OtherAsset" => %w[gold_stored silver_stored trade_goods receivable_good personal_use]
+    "Property" => %w[personal_use rental_property trade_goods trade_goods_waiting business_assets],
+    "OtherAsset" => %w[
+      gold_stored gold_jewelry_worn silver_stored silver_jewelry_worn trade_goods trade_goods_waiting
+      receivable_good receivable_doubtful business_assets personal_use
+    ]
   }.freeze
 
   # The user making the change. Required to save or destroy, so a classification
@@ -67,6 +71,11 @@ class Zakat::Classification < ApplicationRecord
     return "pension" if account.accountable_type == "Investment" && account.subtype.in?(RETIREMENT_SUBTYPES)
 
     AUTO_CATEGORIES[account.accountable_type]
+  end
+
+  # The owner's choice, or else the automatic one, or nil while unanswered.
+  def self.category_for(account)
+    account.zakat_classification&.category || auto_category(account)
   end
 
   # The answers the account form offers, or [] when it asks nothing.

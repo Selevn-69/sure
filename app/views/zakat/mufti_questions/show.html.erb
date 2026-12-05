@@ -1,0 +1,20 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title"), subtitle: @account.name) %>
+
+  <% dialog.with_body do %>
+    <div class="space-y-4">
+      <%= render DS::Alert.new(title: t(".not_implemented_title"), message: t(".not_implemented"), variant: :warning) %>
+
+      <%= styled_form_with scope: :mufti_question, url: zakat_account_mufti_question_path(@account), method: :get, class: "space-y-4" do |form| %>
+        <%= form.text_area :question,
+            label: t(".question"),
+            rows: 6,
+            value: t(".draft",
+              madhhab: @settings.madhhab ? t("zakat.madhhabs.#{@settings.madhhab}") : t(".no_madhhab"),
+              account: @account.name,
+              category: @category ? t("zakat.categories.#{@category}") : t(".no_category")) %>
+        <%= render DS::Button.new(text: t(".send"), type: :button, full_width: true, disabled: true) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

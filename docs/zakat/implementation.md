@@ -28,13 +28,13 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
    - **Zakat year**: lunar (354 days, 2.5%) or solar (365 days, 2.577%).
    - **Gold and silver price per gram** of pure metal, in your main currency, on your zakat date. The price for your nisab metal is required. The app remembers the day you entered each price. In this hackathon version prices are always typed in by hand; the form says so (see [known limits](#known-limits)).
 4. **Answer the questions Sure can't.** Most accounts need nothing: their category comes from the account type (see [Which category](#which-category)). While zakat is on, the new and edit forms for two types ask one extra question:
-   - **Property**: is it your home (or personal use), rented out, or bought to sell?
-   - **Other asset**: is it gold, silver, goods to sell, money someone owes you, or something else for personal use? For gold and silver you can also give the weight in grams and the purity: karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
+   - **Property**: is it your home (or a second home, or land you're keeping), rented out to tenants, bought to sell, bought to sell but held for a better price, or used for your own business (shop, office, warehouse)?
+   - **Other asset**: is it gold or silver kept as savings, gold or silver jewelry you wear, goods to sell (now, or held for a better price), money someone owes you (likely or unlikely to be repaid), business equipment, or something else for personal use? For gold and silver you can also give the weight in grams and the purity: karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
 
-   "Not sure yet" leaves the account out of the total, marked **Not calculated**, with an **Answer** button on the Zakat page.
-5. **Check the categories on the Zakat page.** Each line shows its category and whether it is **Auto** (from the account type) or **You chose**. Click **Change** to pick any category that fits, for example worn jewelry, a pension, long-term shares or a car held for resale. Your choice is taken as your intent. In the same dialog, **Use automatic** goes back to the automatic category, and **Clear answer** removes the answer for a property or other asset.
+   These usual answers come first, under **Usual for this kind of account**, worded for the type. Every other category that fits follows under **Other categories**, so nothing is hidden. "Not sure yet" leaves the account out of the total, marked **Not calculated**, with an **Answer** button on the Zakat page.
+5. **Check the categories on the Zakat page.** Each line shows its category and whether it is **Auto** (from the account type) or **You chose**. Click **Change** to pick any category that fits, from the same grouped list as the account form, for example worn jewelry, a pension, long-term shares or a car held for resale. Your choice is taken as your intent. In the same dialog, **Use automatic** goes back to the automatic category, and **Clear answer** removes the answer for a property or other asset.
 6. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
-7. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
+7. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar. Flagged lines have an **Ask a mufti** button: it opens a question box with a draft question filled in from the account, but it is **not implemented yet**. The dialog says so, its send button is disabled, and nothing typed there is saved or sent. Copy the question and ask a scholar yourself.
 8. **Pay outside Sure.** The app doesn't record payment.
 
 ## How it calculates
@@ -183,6 +183,7 @@ Items marked 🔍 should be confirmed with a scholar.
 - **Weighed gold and silver have no history.** They are taken as held for the whole year.
 - **Interest in balances** isn't separated from principal, except in loan schedules.
 - **Credit cards and other short-term debts** are deducted in full; their due dates are unknown.
+- **Ask a mufti is a placeholder.** The button and question box exist so the flow can be seen, but no question is saved or sent, and no scholar or service is connected.
 - **Flagged categories** (doubtful receivables, long-term shares, pensions, Maliki receivables and waiting trade goods) are not added to the total; you decide with a scholar.
 - **Long-term shares**: the zakatable share of a company's assets isn't known to Sure.
 - **Not covered**: livestock, crops, minerals, rikaz, zakat al-fitr, joint ownership, children's accounts, and paying zakat.
@@ -197,7 +198,8 @@ Items marked 🔍 should be confirmed with a scholar.
 | Zakat page | `/zakat` (`ZakatsController#show`), linked from the sidebar |
 | Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
 | Automatic categories | `Zakat::Classification::AUTO_CATEGORIES` (by account type), `RETIREMENT_SUBTYPES` (investment subtypes that default to `pension`) and `QUESTIONS` (the types the account form asks about). Every type in `Accountable::TYPES` is in exactly one |
-| Answers and overrides | One row per account in `zakat_classifications` (`Zakat::Classification`), only when the owner chose. Written from the account forms as nested attributes (`ZakatAnswerable`, `app/views/zakat/_account_question.html.erb`) and from the Zakat page's Change dialog (`/zakat/accounts/:id/classification/edit`) |
+| Answers and overrides | One row per account in `zakat_classifications` (`Zakat::Classification`), only when the owner chose. Written from the account forms as nested attributes (`ZakatAnswerable`, `app/views/zakat/_account_question.html.erb`) and from the Zakat page's Change dialog (`/zakat/accounts/:id/classification/edit`). Both dropdowns come from `ZakatHelper#zakat_category_options` |
+| Ask a mufti (placeholder) | `/zakat/accounts/:id/mufti_question` (`Zakat::MuftiQuestionsController`), linked from flagged lines. Renders a dialog only; there is no create action |
 | Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
 | Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
 | Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb`, `test/controllers/zakat/account_questions_test.rb`, plus the zakat cases in `test/controllers/settings/preferences_controller_test.rb`, `users_controller_test.rb` and `onboardings_controller_test.rb` |

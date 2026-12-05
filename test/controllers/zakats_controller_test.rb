@@ -72,6 +72,37 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_zakat_account_classification_path(accounts(:other_asset))
   end
 
+  test "flagged lines offer to ask a mufti, which is a placeholder that sends nothing" do
+    save_settings(@user)
+    pension = accounts(:investment)
+    pension.create_zakat_classification!(category: "pension", classified_by: @user)
+
+    get zakat_url
+    assert_select "a[href=?]", zakat_account_mufti_question_path(pension), text: "Ask a mufti"
+    assert_select "a[href=?]", zakat_account_mufti_question_path(@account), count: 0
+
+    get zakat_account_mufti_question_url(pension)
+    assert_response :success
+    assert_match "Not implemented yet", response.body
+    assert_match "Nothing you type here is saved or sent", response.body
+    assert_select "textarea[name='mufti_question[question]']", text: /I follow the Shafi&#39;i madhhab|I follow the Shafi'i madhhab/
+    assert_select "textarea", text: /Pension or retirement fund/
+    assert_select "button[disabled]", text: /not available yet/
+  end
+
+  test "the mufti placeholder is only for your own accounts, with zakat on" do
+    shared = accounts(:depository)
+    shared.update!(owner: users(:family_member))
+    shared.account_shares.create!(user: @user, permission: "full_control")
+
+    get zakat_account_mufti_question_url(shared)
+    assert_response :not_found
+
+    Zakat::Settings.new(@user).save_opt_in(enabled: false, madhhab: nil)
+    get zakat_account_mufti_question_url(accounts(:investment))
+    assert_redirected_to settings_preferences_url
+  end
+
   test "warns about old prices and short history" do
     travel_to(Time.zone.local(2026, 11, 1, 12)) { save_settings(@user) }
     create_balance(account: @account, date: Date.new(2026, 10, 1), balance: 10_000)

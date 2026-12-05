@@ -24,6 +24,17 @@ class Zakat::AccountQuestionsTest < ActionDispatch::IntegrationTest
     assert_select "select[name='account[zakat_classification_attributes][category]']", count: 0
   end
 
+  test "a property's dropdown puts its usual answers first, in plain words, then every other category" do
+    get edit_property_url(accounts(:property))
+
+    select = "select[name='account[zakat_classification_attributes][category]']"
+    assert_select "#{select} optgroup[label='Usual for this kind of account'] option", count: 5
+    assert_select "#{select} option[value='rental_property']", text: /Rented out to tenants/
+    assert_select "#{select} option[value='business_assets']", text: /shop, office, warehouse/
+    assert_select "#{select} option[value='trade_goods_waiting']", text: /holding for a better price/
+    assert_select "#{select} optgroup[label='Other categories'] option[value='cash']"
+  end
+
   test "forms for types with an automatic category don't ask" do
     get edit_depository_url(accounts(:depository))
 

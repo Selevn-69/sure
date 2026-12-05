@@ -510,6 +510,7 @@ Rails.application.routes.draw do
     resource :settings, only: %i[edit update], controller: "zakat/settings"
     resources :accounts, only: [] do
       resource :classification, only: %i[edit update destroy], controller: "zakat/classifications"
+      resource :mufti_question, only: :show, controller: "zakat/mufti_questions"
     end
   end
 

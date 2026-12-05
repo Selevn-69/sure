@@ -6,7 +6,7 @@
       <%= render "shared/form_errors", model: @classification if @classification.errors.any? %>
 
       <%= form.select :category,
-                      Zakat::Classification.categories_for(@account).map { |category| [t("zakat.categories.#{category}"), category] },
+                      zakat_category_options(@account),
                       { label: t(".category"), prompt: t(".category_prompt") },
                       { required: true } %>
       <% if @account.asset? %>

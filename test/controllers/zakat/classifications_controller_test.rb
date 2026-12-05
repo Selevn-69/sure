@@ -41,6 +41,17 @@ class Zakat::ClassificationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Clear answer", response.body
   end
 
+  test "the Change dialog offers the same full, grouped list as the account form" do
+    get edit_zakat_account_classification_url(accounts(:property))
+
+    assert_select "optgroup[label='Usual for this kind of account'] option[value='rental_property']", text: /Rented out to tenants/
+    assert_select "optgroup[label='Other categories'] option[value='gold_stored']"
+
+    get edit_zakat_account_classification_url(@account)
+    assert_select "optgroup", count: 0
+    assert_select "option[value='cash']"
+  end
+
   test "silver fineness is saved as karat and shown as fineness" do
     tag_account(category: "silver_stored", grams: "100", purity: "925")
     assert_equal BigDecimal("22.2"), @account.reload.zakat_classification.karat
