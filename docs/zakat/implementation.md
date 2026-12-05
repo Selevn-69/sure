@@ -72,7 +72,7 @@ The full list is in [known limits](#known-limits).
 
 This is the one document that explains the zakat feature: what it does, how to use it, how it calculates, the rules it follows in each madhhab and where they come from, and what it can't do. It describes the app as it is today and is updated in the same commit as every code change.
 
-Background material sits next to it: [zakat-research.md](zakat-research.md) (the fuller fiqh research, disagreements and worked examples), [sure-data-map.md](sure-data-map.md) (how Sure stores the data zakat relies on) and [decision-log.md](decision-log.md) (choices made along the way, with reasons).
+Background material sits next to it: [zakat-research.md](zakat-research.md) (the fuller fiqh research, disagreements and worked examples), [sure-data-map.md](sure-data-map.md) (how Sure stores the data zakat relies on) [decision-log.md](decision-log.md) (choices made along the way, with reasons) and [presentation-notes.md](presentation-notes.md) (a 5-minute talk built from these facts).
 
 **This is an estimate, not a fatwa.** The page calculates and explains zakat on your zakat date; it never pays it. The result is only as good as the data you record in Sure. Confirm with a qualified scholar.
 
