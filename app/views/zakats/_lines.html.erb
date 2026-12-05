@@ -25,10 +25,10 @@
   <% table.with_column(t(".source"), class: "text-xs text-secondary") { |line| line.source.to_s } %>
   <% table.with_column(t(".actions"), align: :right) do |line| %>
     <div class="flex items-center justify-end gap-2">
-    <% if line.treatment == "flag" %>
+    <% unless line.category %>
       <%= render DS::Link.new(
             text: t(".ask_mufti"),
-            variant: "ghost",
+            variant: "outline",
             size: :sm,
             href: zakat_account_mufti_question_path(line.account),
             frame: :modal

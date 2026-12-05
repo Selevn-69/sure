@@ -72,14 +72,14 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_zakat_account_classification_path(accounts(:other_asset))
   end
 
-  test "flagged lines offer to ask a mufti, which is a placeholder that sends nothing" do
+  test "lines waiting for an answer offer to ask a mufti, which is a placeholder that sends nothing" do
     save_settings(@user)
     pension = accounts(:investment)
     pension.create_zakat_classification!(category: "pension", classified_by: @user)
 
     get zakat_url
-    assert_select "a[href=?]", zakat_account_mufti_question_path(pension), text: "Ask a mufti"
-    assert_select "a[href=?]", zakat_account_mufti_question_path(@account), count: 0
+    assert_select "a[href=?]", zakat_account_mufti_question_path(accounts(:property)), text: "Ask a mufti"
+    assert_select "a[href=?]", zakat_account_mufti_question_path(pension), count: 0
 
     get zakat_account_mufti_question_url(pension)
     assert_response :success
