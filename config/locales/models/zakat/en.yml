@@ -35,7 +35,8 @@ en:
       start_and_end: "Your wealth must reach the nisab at the start and end of the year, and never drop to zero."
       throughout: "Your wealth must stay at or above the nisab every day of the year."
     not_calculated:
-      unclassified: "Not calculated: choose a zakat category for this account."
+      unanswered_property: "Not calculated: tell us whether this is your home, rented out, or for sale."
+      unanswered_other_asset: "Not calculated: tell us what this asset is."
       missing_balance: "Not calculated: there is no balance on or before the zakat date."
       missing_exchange_rate: "Not calculated: there is no exchange rate for the zakat date."
       missing_metal_price: "Not calculated: enter a price per gram for this metal."
@@ -44,6 +45,10 @@ en:
       count: "Counted at its value on the zakat date."
       exempt: "Exempt: not counted."
       deduct: "Deducted from your zakatable wealth."
+      stocks_trading:
+        count: "Counted at market value on the zakat date, as shares you trade. If you hold them long term, or this is a pension, change the category."
+      crypto:
+        count: "Counted at market value on the zakat date, as most contemporary scholars hold. Some fatwas say crypto isn't wealth at all. Ask a scholar."
       rental_property:
         exempt: "The building is exempt. Rent you still have is counted in your bank balance."
       trade_goods_waiting:

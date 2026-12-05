@@ -2,7 +2,7 @@ module AccountableResource
   extend ActiveSupport::Concern
 
   included do
-    include Periodable, StreamExtensions
+    include Periodable, StreamExtensions, ZakatAnswerable
 
     before_action :set_account, only: [ :show ]
     before_action :set_manageable_account, only: [ :edit, :update ]
@@ -43,7 +43,8 @@ module AccountableResource
     Account.transaction do
       # A new account has no sales to restate, so it starts on the default method.
       @account = Current.family.accounts.create_and_sync(
-        account_params.except(:return_to, :opening_balance_date, :cost_basis_method).merge(owner: Current.user, logo_chosen: logo_chosen?),
+        account_params.except(:return_to, :opening_balance_date, :cost_basis_method)
+          .merge(owner: Current.user, logo_chosen: logo_chosen?, **zakat_answer_params(nil)),
         opening_balance_date: opening_balance_date
       )
       @account.lock_saved_attributes!
@@ -86,6 +87,7 @@ module AccountableResource
     # other submitted fields. Keep them available for the 422 form without
     # persisting them.
     update_params = account_params.except(:return_to, :balance, :opening_balance_date, :cost_basis_method)
+      .merge(zakat_answer_params(@account))
     # Every account type posts through here; only one with trades has lots to
     # sell. Applied after the other fields, since the same form can change a
     # crypto account's subtype and with it whether the account trades.

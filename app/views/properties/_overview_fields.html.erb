@@ -37,6 +37,8 @@
     <p class="text-xs text-secondary"><%= t(".cost_tag_hint") %></p>
   <% end %>
 
+  <%= render "zakat/account_question", form: form, account: form.object %>
+
   <%= form.text_area :notes,
                   label: t(".notes_label"),
                   placeholder: t(".notes_placeholder"),

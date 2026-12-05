@@ -59,7 +59,7 @@ class Zakat::Valuation
     attr_reader :accounts, :settings, :since
 
     def weighed?(account)
-      account.zakat_classification.grams.present?
+      account.zakat_classification&.grams.present?
     end
 
     def weighed_amount(account)

@@ -1,0 +1,21 @@
+<%# locals: (form:, account:) %>
+<%# Only the owner answers, since zakat is owed by the owner. A new account will be the current user's. %>
+<% answers = Zakat::Classification.answers_for(account) %>
+<% if answers.any? && Current.user.zakat_enabled? && (account.new_record? || account.owned_by?(Current.user)) %>
+  <% classification = account.zakat_classification || Zakat::Classification.new %>
+  <%# An override from the Zakat page may not be one of the answers; keep it rather than clear it on save. %>
+  <% categories = (answers + [ classification.category ]).compact.uniq %>
+  <% type_key = account.accountable_type.underscore %>
+  <div class="space-y-2">
+    <%= render "shared/ruler", classes: "my-2" %>
+    <%= form.fields_for :zakat_classification, classification do |zakat_form| %>
+      <%= zakat_form.select :category,
+          categories.map { |category| [t(".answers.#{type_key}.#{category}", default: t("zakat.categories.#{category}")), category] },
+          { label: t(".question.#{type_key}"), include_blank: t(".not_sure"), help_text: t(".hint") } %>
+      <% if account.accountable_type == "OtherAsset" %>
+        <%= zakat_form.number_field :grams, label: t(".grams"), min: 0, step: :any %>
+        <%= zakat_form.number_field :purity, label: t(".purity"), min: 1, max: 1000, step: :any, help_text: t(".purity_hint") %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

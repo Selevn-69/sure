@@ -2,6 +2,26 @@
 en:
   zakat:
     not_enabled: "Zakat is off. Turn on Calculate zakat in Preferences to use it."
+    account_question:
+      question:
+        property: "Zakat: how do you use this property?"
+        other_asset: "Zakat: what is this asset?"
+      answers:
+        property:
+          personal_use: "My home, or for personal use"
+          rental_property: "Rented out"
+          trade_goods: "Bought to sell"
+        other_asset:
+          gold_stored: "Gold: bars, coins or stored jewelry"
+          silver_stored: "Silver: bars, coins or stored jewelry"
+          trade_goods: "Goods bought to sell"
+          receivable_good: "Money someone owes me"
+          personal_use: "Something else, for personal use"
+      not_sure: "Not sure yet"
+      hint: "Sure can't tell this from the account type. Until you answer, the Zakat page leaves this account out."
+      grams: "Weight in grams (gold and silver only)"
+      purity: "Purity (gold and silver only)"
+      purity_hint: "Karat, such as 21, or fineness, such as 925. Leave weight and purity empty to use the account's balance."
     opt_in_fields:
       enabled: "Calculate zakat"
       enabled_hint: "Show the Zakat page, which estimates the zakat due on the accounts you own."
@@ -26,15 +46,16 @@ en:
         success: "Zakat settings saved"
     classifications:
       edit:
-        title: "Zakat category"
+        title: "Change zakat category"
         category: "Category"
         category_prompt: "Choose a category"
         grams: "Weight in grams (gold and silver only)"
         purity: "Purity (gold and silver only)"
         purity_hint: "Karat, such as 21, or fineness, such as 925. Leave weight and purity empty to use the account's balance."
         save: "Save"
-        remove: "Remove category"
+        use_auto: "Use automatic: %{category}"
+        clear: "Clear answer"
       update:
         success: "Zakat category saved"
       destroy:
-        success: "Zakat category removed"
+        success: "Zakat category reset"

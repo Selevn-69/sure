@@ -10,6 +10,7 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
 
 - Is **off until you turn it on**. Each user chooses for themselves; while it's off the Zakat page and its sidebar link are hidden.
 - Works out the zakat you owe on the accounts **you own** in Sure, following the madhhab you choose: Hanafi, Maliki, Shafi'i or Hanbali.
+- Gives each account a zakat category **automatically** from its Sure account type. For the two types Sure can't judge (property and other assets), it asks one question in the account's own form.
 - Values each account on your zakat date, converts it to your family's main currency, deducts debts where your madhhab allows, and compares the total with the nisab.
 - Checks the hawl (the one-year rule) from Sure's daily balance history, using your madhhab's rule.
 - Shows every account on its own line, with the amount, what was done with it, the rule in plain words, the madhhab and the source.
@@ -26,8 +27,12 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
    - **Zakat date**: the last day of your zakat year.
    - **Zakat year**: lunar (354 days, 2.5%) or solar (365 days, 2.577%).
    - **Gold and silver price per gram** of pure metal, in your main currency, on your zakat date. The price for your nisab metal is required. The app remembers the day you entered each price. In this hackathon version prices are always typed in by hand; the form says so (see [known limits](#known-limits)).
-4. **Give each account a zakat category.** Every account you own appears in **Zakat by account**. Click **Choose** (or **Edit**) and pick what the account is: cash, stored gold, worn jewelry, your home, a rental property, stock for resale, money owed to you, a loan, and so on (full list below). Asset accounts only offer asset categories and liability accounts only debt categories. Your choice is taken as your intent: the same flat can be your home, a rental or stock for resale.
-5. **For gold and silver, optionally enter weight and purity.** Give grams and karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
+4. **Answer the questions Sure can't.** Most accounts need nothing: their category comes from the account type (see [Which category](#which-category)). While zakat is on, the new and edit forms for two types ask one extra question:
+   - **Property**: is it your home (or personal use), rented out, or bought to sell?
+   - **Other asset**: is it gold, silver, goods to sell, money someone owes you, or something else for personal use? For gold and silver you can also give the weight in grams and the purity: karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
+
+   "Not sure yet" leaves the account out of the total, marked **Not calculated**, with an **Answer** button on the Zakat page.
+5. **Check the categories on the Zakat page.** Each line shows its category and whether it is **Auto** (from the account type) or **You chose**. Click **Change** to pick any category that fits, for example worn jewelry, a pension, long-term shares or a car held for resale. Your choice is taken as your intent. In the same dialog, **Use automatic** goes back to the automatic category, and **Clear answer** removes the answer for a property or other asset.
 6. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
 7. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
 8. **Pay outside Sure.** The app doesn't record payment.
@@ -37,6 +42,24 @@ Background material sits next to it: [zakat-research.md](zakat-research.md) (the
 ### Which accounts count
 
 Only accounts you **own**, never accounts shared with you: zakat is owed by each owner, not by the household. Accounts closed during the zakat year are included, because they held wealth until they closed.
+
+### Which category
+
+Your choice comes first. Without one, the account takes the automatic category for its Sure type:
+
+| Sure account type | Automatic category | Treatment |
+|---|---|---|
+| Cash / bank account (Depository, every subtype) | Cash and bank balance | count |
+| Investment (every subtype) | Shares and funds you trade, at market value | count |
+| Crypto | Crypto, at market value | count; the line notes that some fatwas don't treat crypto as wealth [S7, S11] |
+| Vehicle | Personal use | exempt |
+| Credit card | Short-term debt | deduct (not in Shafi'i) |
+| Loan | Long-term loan: next 12 months of principal | deduct (not in Shafi'i) |
+| Other liability | Short-term debt | deduct (not in Shafi'i) |
+| Property | None: the form asks home, rented out or for sale | |
+| Other asset | None: the form asks gold, silver, goods to sell, money owed to you, or something else | |
+
+Only the owner answers or overrides, because zakat is owed by the owner; someone an account is shared with doesn't see the question.
 
 ### Value on the zakat date
 
@@ -74,7 +97,7 @@ Zakat = (counted − deducted) × the rate (2.5% lunar, 2.577% solar [AAOIFI 3/2
 
 Rather than guess, an account that would count or be deducted is shown as **Not calculated**, with the reason, when:
 
-- it has no zakat category;
+- it is a property or other asset whose question hasn't been answered;
 - it has no balance on or before the zakat date;
 - there is no exchange rate for its currency on the zakat date;
 - it is weighed gold or silver and there is no price for that metal;
@@ -102,7 +125,7 @@ Rather than guess, an account that would count or be deducted is shown as **Not 
 | Owed to you, doubtful | flag | flag | flag | flag | S1–S4 |
 | Shares traded | count | count | count | count | AAOIFI 5/3/4/13 |
 | Shares held long term | flag | flag | flag | flag | AAOIFI 4/2/4 |
-| Crypto | count | count | count | count | S7 |
+| Crypto | count | count | count | count | S7, S11 |
 | Pension not yet withdrawable | flag | flag | flag | flag | S7 |
 | Short-term debt | deduct | deduct | exempt | deduct | S1–S4 |
 | Long-term loan (next 12 months of principal) | deduct | deduct | exempt | deduct | S7, S3 |
@@ -128,6 +151,7 @@ Full references and links are in [zakat-research.md](zakat-research.md#10-source
 - **S4 Hanbali**: Ibn Qudama, *al-Mughni*; al-Buhuti, *Kashshaf al-Qina'*; al-Mardawi, *al-Insaf*.
 - **S6**: Yusuf al-Qaradawi, *Fiqh al-Zakah*.
 - **S7**: National Zakat Foundation (UK) knowledge base.
+- **S11**: Darul Ifta, Jamia Darul Uloom Karachi, fatwa of 10 June 2026 that crypto isn't wealth (*mal*), the dissenting view shown on crypto lines.
 - **AAOIFI**: Shari'ah Standard No. 35 (*Zakah*), sections 3/2/2, 3/2/4, 4/1, 4/2/1, 4/2/4 and 5/3/4/13.
 
 ## Assumptions
@@ -142,11 +166,14 @@ Items marked 🔍 should be confirmed with a scholar.
 - Crypto counts as wealth, following the majority contemporary view. Some fatwas disagree. 🔍
 - Rent is counted through the bank account it lands in, not through the property.
 - The category you choose is taken as your intent (personal use, rental, resale).
+- Without a choice, the account type stands in for intent: every investment is shares you trade, every vehicle is for personal use, every loan is a long-term debt.
 - Each account has one owner, who owns all of it.
 
 ## Known limits
 
 - **Only the amount due on the zakat date.** The app doesn't track whether zakat was paid, or what happens to the wealth afterwards. If wealth is lost after the zakat year completes, zakat is still owed in all four madhhabs, except that Hanafis waive it if the loss wasn't the owner's fault (al-Kasani, *Bada'i' al-Sana'i'*; Ibn Qudama, *al-Mughni*). 🔍 Shafi'i and Maliki texts also discuss whether the owner had a chance to pay before the loss (*tamakkun*).
+- **Automatic categories are guesses from the account type.** A pension, a retirement account or long-term shares held in an Investment account are counted as traded shares, a dealer's car is treated as personal use, and a short loan is treated as long-term, until you change the line on the Zakat page. Sure's investment subtypes are not used yet.
+- **Properties created through a valuation provider** skip the overview form, so they aren't asked how they're used. Answer on the Zakat page or in the property's edit form.
 - **Prices are entered by hand** in this hackathon version. There is no live gold or silver price. A live feed is possible later, but it needs a reliable price API, handling of its rate limits, and a dated source for every price, so the result can still show which price on which day it used. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
 - **One zakat date per user.** No separate hawl is tracked for each new deposit, which the classical Maliki, Shafi'i and Hanbali rule would require.
 - **Short balance history.** Before an account's first balance in Sure its value is taken as zero, which can make the hawl look shorter than it was. The page warns when this happens.
@@ -166,9 +193,10 @@ Items marked 🔍 should be confirmed with a scholar.
 | Gate | `ZakatGateable` sends users who haven't opted in to Preferences; `zakat_nav_item` hides the sidebar link |
 | Zakat page | `/zakat` (`ZakatsController#show`), linked from the sidebar |
 | Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
-| Account categories | `/zakat/accounts/:id/classification/edit`, one row per account in `zakat_classifications` (`Zakat::Classification`) |
+| Automatic categories | `Zakat::Classification::AUTO_CATEGORIES` (by account type) and `QUESTIONS` (the types the account form asks about). Every type in `Accountable::TYPES` is in exactly one |
+| Answers and overrides | One row per account in `zakat_classifications` (`Zakat::Classification`), only when the owner chose. Written from the account forms as nested attributes (`ZakatAnswerable`, `app/views/zakat/_account_question.html.erb`) and from the Zakat page's Change dialog (`/zakat/accounts/:id/classification/edit`) |
 | Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
 | Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
-| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb`, plus the zakat cases in `test/controllers/settings/preferences_controller_test.rb`, `users_controller_test.rb` and `onboardings_controller_test.rb` |
+| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb`, `test/controllers/zakat/account_questions_test.rb`, plus the zakat cases in `test/controllers/settings/preferences_controller_test.rb`, `users_controller_test.rb` and `onboardings_controller_test.rb` |
 
 Nothing about the result is stored: it is worked out again from the current data on every visit.

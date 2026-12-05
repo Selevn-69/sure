@@ -56,8 +56,20 @@ class ZakatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section", text: /\$8,500\.00/
     assert_select "section", text: /every day of the year/
     assert_select "section", text: /December 12, 2025/
-    assert_select "tr", text: /Checking Account.*\$10,000\.00.*Counted.*Shafi'i.*al-Nawawi/m
-    assert_select "tr", text: /Credit Card.*Not calculated/m
+    assert_select "tr", text: /Checking Account.*You chose.*\$10,000\.00.*Counted.*Shafi'i.*al-Nawawi/m
+    assert_select "tr", text: /Credit Card.*Auto.*Debts aren't deducted in the Shafi'i school/m
+  end
+
+  test "each account shows whether its category is automatic or chosen, with a way to change it" do
+    save_settings(@user)
+    accounts(:property).create_zakat_classification!(category: "rental_property", classified_by: @user)
+
+    get zakat_url
+
+    assert_select "tr", text: /Robinhood Brokerage Account.*Shares and funds you trade.*Auto.*Change/m
+    assert_select "tr", text: /123 Maybe Court.*Property you rent out.*You chose.*Change/m
+    assert_select "tr", text: /Collectable Account.*tell us what this asset is.*Answer/m
+    assert_select "a[href=?]", edit_zakat_account_classification_path(accounts(:other_asset))
   end
 
   test "warns about old prices and short history" do

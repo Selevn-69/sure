@@ -1,6 +1,27 @@
-# The zakat category an owner gives one of their accounts.
+# The zakat category an owner gives one of their accounts: an answer to the
+# question on the account form, or an override from the Zakat page. Accounts
+# without one take the automatic category for their type, if it has one.
 class Zakat::Classification < ApplicationRecord
   self.table_name = "zakat_classifications"
+
+  # What Sure's account type already says about zakat. Every type is either here
+  # or in QUESTIONS.
+  AUTO_CATEGORIES = {
+    "Depository" => "cash",
+    "Investment" => "stocks_trading",
+    "Crypto" => "crypto",
+    "Vehicle" => "personal_use",
+    "CreditCard" => "debt_short_term",
+    "Loan" => "debt_long_term",
+    "OtherLiability" => "debt_short_term"
+  }.freeze
+
+  # Types whose zakat depends on what the owner does with them, so the account
+  # form asks. Each answer is a category.
+  QUESTIONS = {
+    "Property" => %w[personal_use rental_property trade_goods],
+    "OtherAsset" => %w[gold_stored silver_stored trade_goods receivable_good personal_use]
+  }.freeze
 
   # The user making the change. Required to save or destroy, so a classification
   # can't be changed without checking who is asking.
@@ -23,7 +44,27 @@ class Zakat::Classification < ApplicationRecord
   # Debts have their own categories. Any other would add a debt to the user's
   # wealth, or deduct an asset from it.
   def self.categories_for(account)
-    Zakat::Rulings::CATEGORIES.select { |category| category.start_with?("debt_") == account.liability? }
+    # An account's classification column is only set when it is saved.
+    liability = (account.classification || account.accountable&.classification).to_s == "liability"
+    Zakat::Rulings::CATEGORIES.select { |category| category.start_with?("debt_") == liability }
+  end
+
+  # nil for a type the account form asks about.
+  def self.auto_category(account)
+    AUTO_CATEGORIES[account.accountable_type]
+  end
+
+  # The answers the account form offers, or [] when it asks nothing.
+  def self.answers_for(account)
+    QUESTIONS.fetch(account.accountable_type, [])
+  end
+
+  # Nested attributes for an answer from an account form, or nil to leave things
+  # as they are. A blank answer removes a saved one.
+  def self.answer_attributes(answer, existing:, by:)
+    return answer.merge(classified_by: by) if answer[:category].present?
+
+    { id: existing.id, _destroy: true, classified_by: by } if existing
   end
 
   # Karat, or fineness in parts per thousand, which silver is sold by. Anything

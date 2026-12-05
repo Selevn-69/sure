@@ -34,6 +34,9 @@ class Account < ApplicationRecord
   has_many :goals, through: :goal_accounts
   has_many :goal_pledges, dependent: :destroy
   has_one :zakat_classification, class_name: "Zakat::Classification", dependent: :destroy
+  # The zakat question on the account form. Controllers only pass these for the
+  # owner, with zakat on (see ZakatAnswerable).
+  accepts_nested_attributes_for :zakat_classification, update_only: true, allow_destroy: true
   # Inverse for recurring transfers where this account is the destination.
   # Account#recurring_transactions only matches account_id; without this
   # association, destroying the destination account would hit the FK

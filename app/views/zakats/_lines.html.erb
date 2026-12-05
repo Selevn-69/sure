@@ -3,7 +3,12 @@
 <%= render DS::Table.new(rows: lines, label: t(".label")) do |table| %>
   <% table.with_column(t(".account"), row_header: true) do |line| %>
     <p><%= line.account.name %></p>
-    <p class="text-xs text-secondary font-normal"><%= t("zakat.categories.#{line.category}") if line.category %></p>
+    <% if line.category %>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <p class="text-xs text-secondary font-normal"><%= t("zakat.categories.#{line.category}") %></p>
+        <%= render DS::Pill.new(label: line.chosen ? t(".chosen") : t(".auto"), tone: :neutral, size: :sm, marker: false) %>
+      </div>
+    <% end %>
   <% end %>
   <% table.with_column(t(".amount"), numeric: true) do |line| %>
     <% if line.amount %>
@@ -20,7 +25,7 @@
   <% table.with_column(t(".source"), class: "text-xs text-secondary") { |line| line.source.to_s } %>
   <% table.with_column(t(".actions"), align: :right) do |line| %>
     <%= render DS::Link.new(
-          text: line.category ? t(".edit") : t(".classify"),
+          text: line.category ? t(".change") : t(".answer"),
           variant: "outline",
           size: :sm,
           href: edit_zakat_account_classification_path(line.account),

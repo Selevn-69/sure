@@ -20,7 +20,7 @@
     <% if @classification.persisted? %>
       <div class="mt-2">
         <%= render DS::Button.new(
-              text: t(".remove"),
+              text: Zakat::Classification.auto_category(@account) ? t(".use_auto", category: t("zakat.categories.#{Zakat::Classification.auto_category(@account)}")) : t(".clear"),
               variant: "ghost",
               full_width: true,
               href: zakat_account_classification_path(@account),

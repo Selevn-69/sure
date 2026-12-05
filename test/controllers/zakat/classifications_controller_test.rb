@@ -30,6 +30,17 @@ class Zakat::ClassificationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil category
   end
 
+  test "an override can go back to the automatic category, and an answer can be cleared" do
+    @account.create_zakat_classification!(category: "trade_goods", classified_by: @owner)
+    get edit_zakat_account_classification_url(@account)
+    assert_match "Use automatic: Cash and bank balance", response.body
+
+    property = accounts(:property)
+    property.create_zakat_classification!(category: "rental_property", classified_by: @owner)
+    get edit_zakat_account_classification_url(property)
+    assert_match "Clear answer", response.body
+  end
+
   test "silver fineness is saved as karat and shown as fineness" do
     tag_account(category: "silver_stored", grams: "100", purity: "925")
     assert_equal BigDecimal("22.2"), @account.reload.zakat_classification.karat

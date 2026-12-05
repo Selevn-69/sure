@@ -11,6 +11,8 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
   setup do
     travel_to Date.new(2026, 12, 5)
     @user = users(:family_admin)
+    # Fixture accounts would now count automatically; each test adds its own.
+    @user.owned_accounts.update_all(owner_id: users(:family_member).id)
   end
 
   test "example 1: simple cash" do
@@ -112,12 +114,63 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal Date.current, line.price.entered_on
   end
 
-  test "accounts without a category are not calculated" do
-    line = line("hanafi", accounts(:depository))
+  test "every account type without an answer takes its automatic category, or waits for one" do
+    accounts = {
+      "Depository" => add_account(nil, 10_000),
+      "Investment" => add_account(nil, 2_000, accountable: Investment.new),
+      "Crypto" => add_account(nil, 1_000, accountable: Crypto.new),
+      "Property" => add_account(nil, 300_000, accountable: Property.new),
+      "Vehicle" => add_account(nil, 20_000, accountable: Vehicle.new),
+      "OtherAsset" => add_account(nil, 4_000, accountable: OtherAsset.new),
+      "CreditCard" => add_account(nil, 500, accountable: CreditCard.new),
+      "Loan" => add_account(nil, 5_000, accountable: Loan.new),
+      "OtherLiability" => add_account(nil, 500, accountable: OtherLiability.new)
+    }
+    expected = {
+      "Depository" => [ "cash", "count", nil ],
+      "Investment" => [ "stocks_trading", "count", nil ],
+      "Crypto" => [ "crypto", "count", nil ],
+      "Property" => [ nil, "not_calculated", "unanswered_property" ],
+      "Vehicle" => [ "personal_use", "exempt", nil ],
+      "OtherAsset" => [ nil, "not_calculated", "unanswered_other_asset" ],
+      "CreditCard" => [ "debt_short_term", "deduct", nil ],
+      "Loan" => [ "debt_long_term", "not_calculated", "missing_loan_schedule" ],
+      "OtherLiability" => [ "debt_short_term", "deduct", nil ]
+    }
+    lines = calculator("hanafi").lines
 
-    assert_equal "not_calculated", line.treatment
-    assert_match "choose a zakat category", line.rule
-    assert_equal 0, calculator("hanafi").total.amount
+    assert_equal Accountable::TYPES.sort, accounts.keys.sort
+    accounts.each do |type, account|
+      line = lines.find { |line| line.account == account }
+      assert_equal expected.fetch(type), [ line.category, line.treatment, line.reason ], type
+      assert_not line.chosen, type
+      assert_no_match(/translation missing/i, line.rule, type)
+    end
+
+    # Cash, shares and crypto, less the card and the other debt. Shafi'is don't deduct debts.
+    assert_zakat 300, %w[hanafi maliki hanbali]
+    assert_zakat 325, %w[shafii]
+  end
+
+  test "an answer or override is the owner's choice and replaces the automatic category" do
+    house = add_account "rental_property", 300_000, accountable: Property.new
+    savings = add_account "pension", 10_000, accountable: Investment.new
+
+    assert_equal [ "rental_property", true ], line("hanafi", house).then { |line| [ line.category, line.chosen ] }
+    assert_equal [ "pension", "flag", true ], line("hanafi", savings).then { |line| [ line.category, line.treatment, line.chosen ] }
+    assert_zakat 0, MADHHABS
+
+    savings.zakat_classification.tap { |classification| classification.classified_by = @user }.destroy!
+    assert_equal [ "stocks_trading", false ], line("hanafi", savings.reload).then { |line| [ line.category, line.chosen ] }
+    assert_zakat 250, MADHHABS
+  end
+
+  test "crypto names the scholarly disagreement and its source" do
+    line = line("hanafi", add_account(nil, 1_000, accountable: Crypto.new))
+
+    assert_match "Some fatwas say crypto isn't wealth", line.rule
+    assert_match "National Zakat Foundation", line.source
+    assert_match "Darul Uloom Karachi", line.source
   end
 
   test "accounts that can't be valued are not calculated, with the reason" do
@@ -197,12 +250,13 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
   end
 
   private
+    # A nil category leaves the account without an answer or override.
     def add_account(category, balance, accountable: Depository.new, currency: "USD", **metal)
       account = Account.create!(
-        family: @user.family, owner: @user, name: category, balance: balance || 0, currency: currency, accountable: accountable
+        family: @user.family, owner: @user, name: category || accountable.class.name, balance: balance || 0, currency: currency, accountable: accountable
       )
       create_balance(account: account, date: ZAKAT_DATE - 365, balance: balance) if balance
-      account.create_zakat_classification!(category: category, classified_by: @user, **metal)
+      account.create_zakat_classification!(category: category, classified_by: @user, **metal) if category
       account
     end
 

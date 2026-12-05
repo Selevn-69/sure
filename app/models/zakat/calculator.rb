@@ -82,7 +82,7 @@ class Zakat::Calculator
 
     def counted_accounts
       @counted_accounts ||= accounts.select do |account|
-        category = account.zakat_classification&.category
+        category = category_for(account)
         category && ruling(category).treatment == "count" && valuation.problem(account).nil?
       end
     end
@@ -95,12 +95,20 @@ class Zakat::Calculator
       Zakat::Rulings.find(category:, madhhab:)
     end
 
+    # The owner's choice, or else the automatic one for the account's type.
+    def category_for(account)
+      account.zakat_classification&.category || Zakat::Classification.auto_category(account)
+    end
+
     def line_for(account)
-      category = account.zakat_classification&.category
-      return Zakat::Line.new(account:, madhhab:, treatment: "not_calculated", reason: "unclassified") unless category
+      category = category_for(account)
+      unless category
+        return Zakat::Line.new(account:, madhhab:, treatment: "not_calculated", reason: "unanswered_#{account.accountable_type.underscore}")
+      end
 
       treatment = ruling(category).treatment
-      line = Zakat::Line.new(account:, madhhab:, category:, treatment:, source: ruling(category).source)
+      chosen = account.zakat_classification.present?
+      line = Zakat::Line.new(account:, madhhab:, category:, treatment:, source: ruling(category).source, chosen:)
       long_term_debt = category == "debt_long_term"
       reason = valuation.problem(account) || ("missing_loan_schedule" if long_term_debt && loan_schedule(account).nil?)
 

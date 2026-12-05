@@ -3,8 +3,10 @@
 # treatment is one from the rulings matrix, or "not_calculated" with a reason.
 # amount is the account's value on the zakat date, whether or not it counts.
 # price is the metal price behind the amount, when there is one.
-Zakat::Line = Data.define(:account, :madhhab, :category, :treatment, :source, :amount, :price, :reason) do
-  def initialize(category: nil, source: nil, amount: nil, price: nil, reason: nil, **)
+# chosen is true when the owner picked the category, false when it is the
+# automatic one for the account's type.
+Zakat::Line = Data.define(:account, :madhhab, :category, :treatment, :source, :amount, :price, :reason, :chosen) do
+  def initialize(category: nil, source: nil, amount: nil, price: nil, reason: nil, chosen: false, **)
     super
   end
 

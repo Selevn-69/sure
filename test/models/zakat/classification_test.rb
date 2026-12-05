@@ -81,6 +81,62 @@ class Zakat::ClassificationTest < ActiveSupport::TestCase
     assert_invalid :account_id
   end
 
+  test "every Sure account type gets an automatic category or a question, not both" do
+    auto = Zakat::Classification::AUTO_CATEGORIES.keys
+    asked = Zakat::Classification::QUESTIONS.keys
+
+    assert_equal Accountable::TYPES.sort, (auto + asked).sort
+    assert_empty auto & asked
+  end
+
+  test "automatic categories by account type" do
+    expected = {
+      "Depository" => "cash",
+      "Investment" => "stocks_trading",
+      "Crypto" => "crypto",
+      "Property" => nil,
+      "Vehicle" => "personal_use",
+      "OtherAsset" => nil,
+      "CreditCard" => "debt_short_term",
+      "Loan" => "debt_long_term",
+      "OtherLiability" => "debt_short_term"
+    }
+
+    actual = Accountable::TYPES.index_with do |type|
+      Zakat::Classification.auto_category(Account.new(accountable: type.constantize.new))
+    end
+
+    assert_equal expected, actual
+  end
+
+  test "automatic categories and answers fit the account type" do
+    Accountable::TYPES.each do |type|
+      account = Account.new(accountable: type.constantize.new)
+      offered = [ Zakat::Classification.auto_category(account), *Zakat::Classification.answers_for(account) ].compact
+
+      assert offered.any?, type
+      offered.each do |category|
+        assert_includes Zakat::Classification.categories_for(account), category, type
+      end
+    end
+  end
+
+  test "the form asks how a property is used and what an other asset is" do
+    assert_equal %w[personal_use rental_property trade_goods], Zakat::Classification.answers_for(accounts(:property))
+    assert_equal %w[gold_stored silver_stored trade_goods receivable_good personal_use], Zakat::Classification.answers_for(@account)
+    assert_empty Zakat::Classification.answers_for(accounts(:depository))
+  end
+
+  test "a blank answer removes a saved one, or leaves nothing to save" do
+    saved = build.tap(&:save!)
+
+    assert_equal({ category: "gold_stored", grams: "5", classified_by: @owner },
+      Zakat::Classification.answer_attributes({ category: "gold_stored", grams: "5" }, existing: nil, by: @owner))
+    assert_equal({ id: saved.id, _destroy: true, classified_by: @owner },
+      Zakat::Classification.answer_attributes({ category: "" }, existing: saved, by: @owner))
+    assert_nil Zakat::Classification.answer_attributes({ category: "" }, existing: nil, by: @owner)
+  end
+
   private
     def build(**attributes)
       Zakat::Classification.new(account: @account, category: "cash", classified_by: @owner, **attributes)
