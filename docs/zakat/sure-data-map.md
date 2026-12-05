@@ -1,5 +1,7 @@
 # Sure, explained for the zakat feature
 
+Background for developers: how Sure stores the data the zakat feature relies on, written before it was built. **What the feature does, and its limits, are in [implementation.md](implementation.md)**; where the two differ, that one is right.
+
 Read from the Sure code on GitHub (main branch, commit `9be8c04`, Dec 4 2026). Lines marked **[read]** come straight from the code. Lines marked **[inferred]** are my reading of how the pieces fit, which nobody has tested yet.
 
 ## 0. Words you'll see
@@ -97,4 +99,4 @@ Every account has: name, currency, current balance, owner, status, and a **type*
 | 9 | **Debt due dates** (this year's instalments vs whole loan) | Many contemporary views deduct only debts due within the year | Loans already have a schedule (fixed-rate). For credit cards and others, deduct the full balance and state it as a limit. |
 | 10 | **Joint ownership / shares of an asset** | Only your share is your zakat | Out of scope: state it as a known limit. |
 
-**Suggested scope for tonight**: gaps 1, 5, 6 (with manual fallback), 7 (354 days), and cover 2 to 4 through category values rather than new fields. Everything else goes in docs as a stated limit.
+What was built, and which gaps remain as known limits, is in [implementation.md](implementation.md).

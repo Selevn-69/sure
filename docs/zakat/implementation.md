@@ -1,46 +1,90 @@
-# Zakat feature: what is built
+# Zakat in Sure
 
-This describes what the app does today. The reasoning behind each ruling is in [zakat-research.md](zakat-research.md), the Sure data it relies on in [sure-data-map.md](sure-data-map.md), and the choices we made along the way in [decision-log.md](decision-log.md).
+This is the one document that explains the zakat feature: what it does, how to use it, how it calculates, the rules it follows in each madhhab and where they come from, and what it can't do. It describes the app as it is today and is updated in the same commit as every code change.
 
-**This is an estimate, not a fatwa.** The page calculates and explains zakat; it never pays it. The result is only as good as the data the user records. Users should confirm with a qualified scholar.
+Background material sits next to it: [zakat-research.md](zakat-research.md) (the fuller fiqh research, disagreements and worked examples), [sure-data-map.md](sure-data-map.md) (how Sure stores the data zakat relies on) and [decision-log.md](decision-log.md) (choices made along the way, with reasons).
 
-## Where it lives
+**This is an estimate, not a fatwa.** The page calculates and explains zakat on your zakat date; it never pays it. The result is only as good as the data you record in Sure. Confirm with a qualified scholar.
 
-| Part | Where |
-|---|---|
-| Zakat page | **Zakat** in the sidebar, `/zakat` (`ZakatsController#show`) |
-| Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
-| Account categories | `/zakat/accounts/:id/classification/edit`, one row per account in `zakat_classifications` (`Zakat::Classification`) |
-| Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
-| Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
-| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb` |
+## What it does
 
-Nothing is stored about the result: it is worked out again from the current data on every visit, so editing a past balance changes it.
+- Works out the zakat you owe on the accounts **you own** in Sure, following the madhhab you choose: Hanafi, Maliki, Shafi'i or Hanbali.
+- Values each account on your zakat date, converts it to your family's main currency, deducts debts where your madhhab allows, and compares the total with the nisab.
+- Checks the hawl (the one-year rule) from Sure's daily balance history, using your madhhab's rule.
+- Shows every account on its own line, with the amount, what was done with it, the rule in plain words, the madhhab and the source.
+- Flags cases where scholars differ or the data is missing, instead of guessing.
+- Recalculates on every visit, so an edit, a backdated transaction or an import shows up straight away.
 
-## Implemented rules
+## How to use it
 
-### Settings
+1. **Open Zakat** in the sidebar. The first time, the page asks you to set up.
+2. **Fill in the settings** (also reachable later through **Settings** on the Zakat page):
+   - **Madhhab**: Hanafi, Maliki, Shafi'i or Hanbali.
+   - **Nisab based on**: gold or silver. Leave it on the default to follow your madhhab (silver for Hanafi, gold for the others).
+   - **Zakat date**: the last day of your zakat year.
+   - **Zakat year**: lunar (354 days, 2.5%) or solar (365 days, 2.577%).
+   - **Gold and silver price per gram** of pure metal, in your main currency, on your zakat date. The price for your nisab metal is required. The app remembers the day you entered each price.
+3. **Give each account a zakat category.** Every account you own appears in **Zakat by account**. Click **Choose** (or **Edit**) and pick what the account is: cash, stored gold, worn jewelry, your home, a rental property, stock for resale, money owed to you, a loan, and so on (full list below). Asset accounts only offer asset categories and liability accounts only debt categories. Your choice is taken as your intent: the same flat can be your home, a rental or stock for resale.
+4. **For gold and silver, optionally enter weight and purity.** Give grams and karat (such as 21), or fineness for silver (such as 925). Leave both empty to use the account's balance instead.
+5. **Read the result.** The summary shows the zakat due and the date, the nisab and how it was worked out, your wealth after debts, and when the hawl started. If nothing is due it says why: below the nisab, or the year isn't complete yet.
+6. **Check the warnings and flagged lines.** Old prices, short balance history and future zakat dates are called out at the top. Lines that are **flagged** or **Not calculated** are left out of the total and explain why; take flagged ones to a scholar.
+7. **Pay outside Sure.** The app doesn't record payment.
 
-Each user picks:
-
-- **Madhhab**: Hanafi, Maliki, Shafi'i or Hanbali. Required before anything is calculated.
-- **Nisab metal**: gold or silver. If left blank it follows the madhhab's default: silver for Hanafi, gold for the others.
-- **Zakat date**: the last day of the user's zakat year.
-- **Calendar**: lunar (354 days, 2.5%) or solar (365 days, 2.577%) [AAOIFI 3/2/4].
-- **Gold and silver price** per gram of pure metal, in the family's main currency. The price for the nisab metal is required. The app records the day each price was entered.
+## How it calculates
 
 ### Which accounts count
 
-Only accounts the user **owns** are included, never accounts shared with them. Accounts closed during the zakat year are included, because they held wealth until they closed. Each account gets one zakat category, chosen by its owner. Asset accounts can only take asset categories and liability accounts only debt categories.
+Only accounts you **own**, never accounts shared with you: zakat is owed by each owner, not by the household. Accounts closed during the zakat year are included, because they held wealth until they closed.
 
-### Categories and treatments
+### Value on the zakat date
 
-Each category has one treatment per madhhab in `config/zakat_rulings.yml`:
+- Each account is valued at its **last balance on or before the zakat date**, converted to the main currency at the **zakat-date exchange rate**.
+- A negative balance counts as zero: an overdrawn account is not negative wealth, and an overpaid card is not a negative debt.
+- **Gold and silver by weight**: value = grams × karat ÷ 24 × price per gram of pure metal. Fineness is converted to karat as fineness ÷ 1000 × 24, so 925 becomes 22.2.
+- **Long-term loans**: only the principal in instalments due in the 12 months after the zakat date is deducted, taken from Sure's amortization schedule. Interest is never deducted.
+- If the zakat date is still to come, today's values are used and the page says the result is an estimate.
 
-- **count**: added to zakatable wealth at its value on the zakat date.
+### Treatments
+
+Each category has one treatment per madhhab (table below):
+
+- **count**: added to zakatable wealth.
 - **exempt**: left out.
 - **deduct**: subtracted from zakatable wealth.
 - **flag**: left out of the total, with an explanation and a prompt to ask a scholar.
+
+### Nisab
+
+Nisab = **85 g of gold or 595 g of silver** [AAOIFI 3/2/2] × the price per gram you entered for that metal.
+
+### Hawl (the one-year rule)
+
+The app adds up the counted accounts for every day of the zakat year (354 or 365 days back from the zakat date). Debts are only deducted on the zakat date, so they play no part here. Metal prices and exchange rates from the zakat date are used for every day, so a price change alone never moves an earlier day across the nisab.
+
+- **Hanafi**: at or above nisab on the first and last day; only dropping to zero in between restarts the year [S1].
+- **Maliki, Shafi'i, Hanbali**: at or above nisab every day; any day below restarts the year [S2–S4].
+
+### Result
+
+Zakat = (counted − deducted) × the rate (2.5% lunar, 2.577% solar [AAOIFI 3/2/4]), if the hawl is complete and the total is at or above nisab. Otherwise zero.
+
+### Not calculated
+
+Rather than guess, an account that would count or be deducted is shown as **Not calculated**, with the reason, when:
+
+- it has no zakat category;
+- it has no balance on or before the zakat date;
+- there is no exchange rate for its currency on the zakat date;
+- it is weighed gold or silver and there is no price for that metal;
+- it is a long-term loan without a rate, term and start date.
+
+### Warnings
+
+- A metal price entered more than 7 days before the zakat date.
+- Counted accounts whose balance history doesn't reach the start of the year.
+- A zakat date in the future (the result is an estimate).
+
+## Rules per madhhab
 
 | Category | Hanafi | Maliki | Shafi'i | Hanbali | Source |
 |---|---|---|---|---|---|
@@ -61,79 +105,66 @@ Each category has one treatment per madhhab in `config/zakat_rulings.yml`:
 | Short-term debt | deduct | deduct | exempt | deduct | S1–S4 |
 | Long-term loan (next 12 months of principal) | deduct | deduct | exempt | deduct | S7, S3 |
 
-### Values
+Where the madhhabs differ, and why:
 
-- Each account is valued at its **last balance on or before the zakat date**, converted to the main currency at the **zakat-date exchange rate**.
-- A negative balance counts as zero: an overdrawn account is not negative wealth, and an overpaid card is not a negative debt.
-- **Gold and silver by weight**: for gold and silver categories the user may enter grams and purity. Value = grams × karat ÷ 24 × price per gram of pure metal. Silver purity can be typed as fineness (e.g. 925), converted to karat as fineness ÷ 1000 × 24.
-- **Long-term loans**: only the principal in instalments due in the 12 months after the zakat date is deducted, taken from Sure's amortization schedule. Interest is never deducted.
-- If the zakat date is still to come, values are today's and the page says it is an estimate.
+- **Worn jewelry**: Hanafis count permissible jewelry worn for personal use; the other three exempt it [S1–S4].
+- **Debts**: Hanafis, Malikis and Hanbalis deduct debts from zakatable wealth; the main Shafi'i view does not [S1–S4]. For long loans such as a mortgage, many contemporary scholars deduct only the next 12 months of instalments [S7].
+- **Maliki trade goods held for a better price** (*muhtakir*) and **Maliki loans owed to you** pay one year's zakat when sold or collected, so they are flagged rather than counted each year [S2].
+- **Hawl**: Hanafis need nisab at the start and end of the year; the others need it throughout [S1–S4].
+- **Nisab metal**: the classical texts predate paper money. Many Hanafi muftis use silver (better for the poor); AAOIFI and many others use gold [AAOIFI 3/2/2, S6]. The app lets you choose.
+- **Crypto**: counted at market value, following most contemporary answers [S7]; some fatwas say crypto isn't wealth at all (see [zakat-research.md](zakat-research.md#8f-investments-crypto-pensions)).
 
-### Nisab
+The rulings live in `config/zakat_rulings.yml`, so each madhhab is configuration rather than code. The full discussion, including views the app doesn't follow, is in [zakat-research.md](zakat-research.md#8-rulings-matrix).
 
-Nisab = 85 g of gold or 595 g of silver [AAOIFI 3/2/2] × the price per gram the user entered for that metal.
+### Sources
 
-### Hawl (the year)
-
-The app sums the counted accounts for every day of the zakat year (354 or 365 days back from the zakat date). Debts are only deducted on the zakat date, so they play no part here.
-
-- **Hanafi** (`start_and_end`): at or above nisab on the first and last day; only dropping to zero in between restarts the year [S1].
-- **Maliki, Shafi'i, Hanbali** (`throughout`): at or above nisab every day; any day below restarts the year [S2–S4].
-
-Metal prices and exchange rates from the zakat date are used for every day of the year, so a change in prices alone never moves an earlier day across the nisab.
-
-### Result
-
-Zakat = (counted − deducted) × the calendar's rate, if the hawl is complete and the total is at or above nisab. Otherwise zero. Each account line shows its amount, treatment, the rule in plain words, the madhhab and the source.
-
-### Not calculated
-
-Rather than guess, an account that counts or is deducted is shown as **Not calculated**, with the reason, when:
-
-- it has no zakat category;
-- it has no balance on or before the zakat date;
-- there is no exchange rate for its currency on the zakat date;
-- it is weighed gold or silver and there is no price for that metal;
-- it is a long-term loan without a rate, term and start date.
-
-### Warnings
-
-- A metal price entered more than 7 days before the zakat date.
-- Counted accounts whose balance history doesn't reach the start of the year (see limits).
-- A zakat date in the future (the result is an estimate).
-
-## Sources
-
-Codes match section 10 of [zakat-research.md](zakat-research.md), which has the full references.
+Full references and links are in [zakat-research.md](zakat-research.md#10-sources).
 
 - **S1 Hanafi**: al-Kasani, *Bada'i' al-Sana'i'*; al-Marghinani, *al-Hidaya*; Ibn 'Abidin, *Radd al-Muhtar*.
 - **S2 Maliki**: Khalil, *al-Mukhtasar*; al-Dardir, *al-Sharh al-Kabir*; Ibn Rushd, *Bidayat al-Mujtahid*.
 - **S3 Shafi'i**: al-Nawawi, *al-Majmu'* and *Minhaj al-Talibin*.
 - **S4 Hanbali**: Ibn Qudama, *al-Mughni*; al-Buhuti, *Kashshaf al-Qina'*; al-Mardawi, *al-Insaf*.
+- **S6**: Yusuf al-Qaradawi, *Fiqh al-Zakah*.
 - **S7**: National Zakat Foundation (UK) knowledge base.
 - **AAOIFI**: Shari'ah Standard No. 35 (*Zakah*), sections 3/2/2, 3/2/4, 4/1, 4/2/1, 4/2/4 and 5/3/4/13.
 
 ## Assumptions
 
+Items marked 🔍 should be confirmed with a scholar.
+
 - The hawl is 354 days (lunar) or 365 days (solar), counted back from the zakat date. There is no Hijri calendar conversion.
-- The default nisab metal is silver for Hanafi and gold for the others. 🔍 Verify with a scholar.
-- The Maliki hawl for cash is "every day at nisab". 🔍 Verify with a scholar.
-- Long-term debts: only the next 12 months of principal is deducted. This is a contemporary rule. 🔍 Verify with a scholar.
+- The default nisab metal is silver for Hanafi and gold for the others. 🔍
+- The Maliki hawl for cash is "every day at nisab". 🔍
+- Long-term debts: only the next 12 months of principal is deducted. This is a contemporary rule. 🔍
 - Short-term debts are deducted in full. The Maliki condition of having no surplus property to cover them is not checked. 🔍
 - Crypto counts as wealth, following the majority contemporary view. Some fatwas disagree. 🔍
 - Rent is counted through the bank account it lands in, not through the property.
-- The user's chosen category is taken as their intent (personal use, rental, resale).
+- The category you choose is taken as your intent (personal use, rental, resale).
 - Each account has one owner, who owns all of it.
 
 ## Known limits
 
-- **Prices are entered by hand.** There is no live gold or silver price yet. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
-- **One zakat date per user.** No separate hawl is tracked for each new deposit.
+- **Only the amount due on the zakat date.** The app doesn't track whether zakat was paid, or what happens to the wealth afterwards. If wealth is lost after the zakat year completes, zakat is still owed in all four madhhabs, except that Hanafis waive it if the loss wasn't the owner's fault (al-Kasani, *Bada'i' al-Sana'i'*; Ibn Qudama, *al-Mughni*). 🔍 Shafi'i and Maliki texts also discuss whether the owner had a chance to pay before the loss (*tamakkun*).
+- **Prices are entered by hand.** There is no live gold or silver price. Prices are cleared when the family's main currency changes, because they would be wrong by the exchange rate.
+- **One zakat date per user.** No separate hawl is tracked for each new deposit, which the classical Maliki, Shafi'i and Hanbali rule would require.
 - **Short balance history.** Before an account's first balance in Sure its value is taken as zero, which can make the hawl look shorter than it was. The page warns when this happens.
 - **Weighed gold and silver have no history.** They are taken as held for the whole year.
 - **Interest in balances** isn't separated from principal, except in loan schedules.
 - **Credit cards and other short-term debts** are deducted in full; their due dates are unknown.
-- **Flagged categories** (doubtful receivables, long-term shares, pensions, Maliki receivables and waiting trade goods) are not added to the total; the user must decide with a scholar.
+- **Flagged categories** (doubtful receivables, long-term shares, pensions, Maliki receivables and waiting trade goods) are not added to the total; you decide with a scholar.
 - **Long-term shares**: the zakatable share of a company's assets isn't known to Sure.
 - **Not covered**: livestock, crops, minerals, rikaz, zakat al-fitr, joint ownership, children's accounts, and paying zakat.
 - **English only.** The zakat strings have not been translated yet.
+
+## For developers
+
+| Part | Where |
+|---|---|
+| Zakat page | `/zakat` (`ZakatsController#show`), linked from the sidebar |
+| Settings | `/zakat/settings/edit`, stored under `"zakat"` in `users.preferences` (`Zakat::Settings`) |
+| Account categories | `/zakat/accounts/:id/classification/edit`, one row per account in `zakat_classifications` (`Zakat::Classification`) |
+| Rulings matrix | `config/zakat_rulings.yml`, read by `Zakat::Rulings` |
+| Calculation | `Zakat::Calculator`, `Zakat::Valuation`, `Zakat::Hawl`, `Zakat::Line` |
+| Tests | `test/models/zakat/`, `test/controllers/zakat/`, `test/controllers/zakats_controller_test.rb` |
+
+Nothing about the result is stored: it is worked out again from the current data on every visit.
